@@ -1,26 +1,20 @@
 {
-  "updated_utc": "2026-11-28 03:41 UTC",
+  "updated_utc": "2026-12-01 10:20 UTC",
   "source": "yfinance (SPDR sector ETFs + SPY/QQQ/IWM/DIA)",
   "layer": "C-market breadth (proxy)",
-  "as_of": "2026-11-27",
+  "as_of": "2026-11-30",
   "sectors": {
     "count": 11,
-    "advancing_today": 11,
-    "declining_today": 0,
+    "advancing_today": 5,
+    "declining_today": 6,
     "advancing_names": [
       "XLK",
-      "XLF",
-      "XLV",
       "XLY",
-      "XLP",
       "XLE",
       "XLI",
-      "XLB",
-      "XLU",
-      "XLRE",
       "XLC"
     ],
-    "pct_above_50d_ma": 63.6,
+    "pct_above_50d_ma": 72.7,
     "above_50d_names": [
       "XLF",
       "XLV",
@@ -28,22 +22,21 @@
       "XLP",
       "XLB",
       "XLU",
-      "XLRE"
+      "XLRE",
+      "XLC"
     ]
   },
   "spy": {
     "above_50d_ma": false,
-    "above_200d_ma": false
+    "above_200d_ma": true
   },
   "size_style_20d_pct": {
-    "SPY": -5.33,
-    "QQQ": -9.0,
-    "IWM": -3.6,
-    "DIA": -2.79
+    "SPY": -3.02,
+    "QQQ": -4.68,
+    "IWM": -2.05,
+    "DIA": -1.77
   },
-  "heuristic_flags": [
-    "spy_below_200d"
-  ],
+  "heuristic_flags": [],
   "read_hint": "Sector participation proxies A/D breadth without scanning constituents. narrow_leadership = index held up by few sectors \u2014 fragile tape.",
   "disclaimer": "Sector-ETF breadth is a coarse proxy for constituent-level A/D. Not a trading signal."
 }

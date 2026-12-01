@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-28 03:40 UTC",
+  "updated_utc": "2026-12-01 10:20 UTC",
   "layer": "B/C auto slice (partial)",
   "coverage": {
     "included": [
@@ -30,58 +30,58 @@
     "BAMLH0A0HYM2": {
       "name": "HY OAS (ICE BofA)",
       "layer": "B-credit",
-      "as_of": "2026-11-26",
-      "value": 3.77,
-      "chg_5d": 0.25,
-      "chg_20d": 0.51
+      "as_of": "2026-11-27",
+      "value": 3.68,
+      "chg_5d": -0.08,
+      "chg_20d": 0.24
     },
     "BAMLC0A0CM": {
       "name": "IG OAS (ICE BofA)",
       "layer": "B-credit",
-      "as_of": "2026-11-26",
-      "value": 0.99,
-      "chg_5d": 0.05,
-      "chg_20d": 0.1
+      "as_of": "2026-11-27",
+      "value": 0.97,
+      "chg_5d": -0.01,
+      "chg_20d": 0.03
     },
     "VIXCLS": {
       "name": "VIX",
       "layer": "C-vol",
-      "as_of": "2026-11-26",
-      "value": 26.8,
-      "chg_5d": -1.64,
-      "chg_20d": 9.6
+      "as_of": "2026-11-27",
+      "value": 23.81,
+      "chg_5d": -12.08,
+      "chg_20d": 4.39
     },
     "DEXJPUS": {
       "name": "USD/JPY",
       "layer": "B-carry",
-      "as_of": "2026-11-20",
-      "value": 158.76,
-      "chg_5d": -1.17,
-      "chg_20d": 1.65
+      "as_of": "2026-11-23",
+      "value": 159.28,
+      "chg_5d": -0.37,
+      "chg_20d": 2.41
     },
     "DTWEXBGS": {
       "name": "Broad USD (DTWEXBGS)",
       "layer": "B-dollar",
-      "as_of": "2026-11-20",
-      "value": 123.5978,
-      "chg_5d": 0.9475,
-      "chg_20d": 2.2447
+      "as_of": "2026-11-27",
+      "value": 123.9881,
+      "chg_5d": 0.4628,
+      "chg_20d": 2.139
     },
     "T10Y2Y": {
       "name": "10Y-2Y curve",
       "layer": "B-curve",
-      "as_of": "2026-11-27",
-      "value": 0.25,
-      "chg_5d": -0.03,
-      "chg_20d": -0.13
+      "as_of": "2026-11-30",
+      "value": 0.19,
+      "chg_5d": -0.1,
+      "chg_20d": -0.18
     },
     "T10YIE": {
       "name": "10Y breakeven inflation",
       "layer": "D-inflation",
-      "as_of": "2026-11-27",
+      "as_of": "2026-11-30",
       "value": 2.15,
-      "chg_5d": -0.01,
-      "chg_20d": -0.23
+      "chg_5d": 0.0,
+      "chg_20d": -0.2
     },
     "CPILFESL": {
       "name": "Core CPI (ex food & energy)",
@@ -96,10 +96,10 @@
     "DEXKOUS": {
       "name": "USD/KRW",
       "layer": "E-fx",
-      "as_of": "2026-11-20",
-      "value": 1342.41,
-      "chg_5d": 5.83,
-      "chg_20d": 16.18
+      "as_of": "2026-11-23",
+      "value": 1343.12,
+      "chg_5d": 7.59,
+      "chg_20d": 18.06
     },
     "PAYEMS": {
       "name": "Nonfarm payrolls",
@@ -157,8 +157,6 @@
       "chg_4w_B": 1.2
     }
   },
-  "heuristic_flags": [
-    "VIX_ge_25"
-  ],
+  "heuristic_flags": [],
   "disclaimer": "Heuristic flags are teaching aids only. B buybacks/flows tracked separately (see latest_buybacks.json); true XCCY basis and C microstructure are NOT in this feed."
 }
