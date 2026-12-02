@@ -5,7 +5,7 @@
   "tga_T": 0.902,
   "rrp_T": 0.001,
   "delta_30d_T": -0.043,
-  "updated_utc": "2026-12-02 17:11 UTC",
+  "updated_utc": "2026-12-02 17:19 UTC",
   "notes": {
     "net_liquidity": "Market proxy: WALCL - TGA - RRP (not official Fed series)",
     "units": "WALCL/TGA FRED millions; RRP billions; WRESBAL millions \u2192 T as noted",

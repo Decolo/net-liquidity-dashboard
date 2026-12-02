@@ -1,7 +1,7 @@
 {
-  "updated_utc": "2026-12-02 17:11 UTC",
+  "updated_utc": "2026-12-02 17:20 UTC",
   "data_as_of": "2026-11-05",
-  "stale_days": 19,
+  "stale_days": 20,
   "source": "Yahoo Finance (yfinance) — info.totalAssets",
   "layer": "B-leverage",
   "total_aum_B": 86.91,
@@ -13,7 +13,7 @@
       "name": "Direxion Daily Semiconductor Bu",
       "aum_M": 18286.4,
       "aum_source": "yahoo_totalAssets",
-      "price": 42.61,
+      "price": 42.58,
       "nav_price": 45.66,
       "as_of": "2026-12-02"
     },
@@ -22,7 +22,7 @@
       "name": "Direxion Daily Semiconductor Be",
       "aum_M": 4952.6,
       "aum_source": "yahoo_totalAssets",
-      "price": 44.22,
+      "price": 44.26,
       "nav_price": 41.47,
       "as_of": "2026-12-02"
     },
@@ -31,7 +31,7 @@
       "name": "ProShares Ultra Semiconductors",
       "aum_M": 2193.4,
       "aum_source": "yahoo_totalAssets",
-      "price": 45.5,
+      "price": 45.48,
       "nav_price": 47.52,
       "as_of": "2026-12-02"
     },
@@ -49,7 +49,7 @@
       "name": "ProShares Ultra S&P500",
       "aum_M": 8451.8,
       "aum_source": "yahoo_totalAssets",
-      "price": 63.89,
+      "price": 63.86,
       "nav_price": 63.88,
       "as_of": "2026-12-02"
     },
@@ -58,7 +58,7 @@
       "name": "ProShares UltraPro S&P 500",
       "aum_M": 5194.8,
       "aum_source": "yahoo_totalAssets",
-      "price": 127.7,
+      "price": 127.6,
       "nav_price": 127.68,
       "as_of": "2026-12-02"
     },
@@ -76,7 +76,7 @@
       "name": "ProShares Ultra QQQ",
       "aum_M": 13255.7,
       "aum_source": "yahoo_totalAssets",
-      "price": 75.09,
+      "price": 75.08,
       "nav_price": 75.96,
       "as_of": "2026-12-02"
     },
@@ -94,13 +94,13 @@
       "name": "ProShares UltraPro Short QQQ",
       "aum_M": 2040.1,
       "aum_source": "yahoo_totalAssets",
-      "price": 42.58,
+      "price": 42.6,
       "nav_price": 41.86,
       "as_of": "2026-12-02"
     }
   ],
   "heuristic_flags": [
-    "aum_stale_19d"
+    "aum_stale_20d"
   ],
   "read_hint": "Leveraged ETF AUM shrinking = retail/speculative money leaving. Rapid drawdown (>20% in 30d) signals forced deleveraging risk. stale_days > 0 means Yahoo's totalAssets has not refreshed — treat AUM as of data_as_of, not today. Flag 'aum_stale_Nd' fires at N>=2.",
   "disclaimer": "AUM from Yahoo Finance (yfinance) info.totalAssets, which refreshes with a lag of days. stale_days shows how old the figure is. Not a trading signal."
