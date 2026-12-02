@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-01 10:27 UTC",
+  "updated_utc": "2026-12-02 17:11 UTC",
   "data_as_of": "2026-11-05",
   "stale_days": 19,
   "source": "Yahoo Finance (yfinance) — info.totalAssets",
@@ -13,90 +13,90 @@
       "name": "Direxion Daily Semiconductor Bu",
       "aum_M": 18286.4,
       "aum_source": "yahoo_totalAssets",
-      "price": 39.6,
-      "nav_price": 39.69,
-      "as_of": "2026-12-01"
+      "price": 42.61,
+      "nav_price": 45.66,
+      "as_of": "2026-12-02"
     },
     {
       "ticker": "SOXS",
       "name": "Direxion Daily Semiconductor Be",
       "aum_M": 4952.6,
       "aum_source": "yahoo_totalAssets",
-      "price": 48.93,
-      "nav_price": 48.8,
-      "as_of": "2026-12-01"
+      "price": 44.22,
+      "nav_price": 41.47,
+      "as_of": "2026-12-02"
     },
     {
       "ticker": "USD",
       "name": "ProShares Ultra Semiconductors",
       "aum_M": 2193.4,
       "aum_source": "yahoo_totalAssets",
-      "price": 43.68,
-      "nav_price": 43.74,
-      "as_of": "2026-12-01"
+      "price": 45.5,
+      "nav_price": 47.52,
+      "as_of": "2026-12-02"
     },
     {
       "ticker": "SSG",
       "name": "ProShares UltraShort Semiconduc",
       "aum_M": 43.7,
       "aum_source": "yahoo_totalAssets",
-      "price": 31.26,
-      "nav_price": 31.18,
-      "as_of": "2026-12-01"
+      "price": 29.69,
+      "nav_price": 28.51,
+      "as_of": "2026-12-02"
     },
     {
       "ticker": "SSO",
       "name": "ProShares Ultra S&P500",
       "aum_M": 8451.8,
       "aum_source": "yahoo_totalAssets",
-      "price": 62.74,
-      "nav_price": 62.85,
-      "as_of": "2026-12-01"
+      "price": 63.89,
+      "nav_price": 63.88,
+      "as_of": "2026-12-02"
     },
     {
       "ticker": "UPRO",
       "name": "ProShares UltraPro S&P 500",
       "aum_M": 5194.8,
       "aum_source": "yahoo_totalAssets",
-      "price": 124.26,
-      "nav_price": 124.64,
-      "as_of": "2026-12-01"
+      "price": 127.7,
+      "nav_price": 127.68,
+      "as_of": "2026-12-02"
     },
     {
       "ticker": "SPXU",
       "name": "ProShares UltraPro Short S&P500",
       "aum_M": 428.2,
       "aum_source": "yahoo_totalAssets",
-      "price": 38.3,
-      "nav_price": 38.15,
-      "as_of": "2026-12-01"
+      "price": 37.24,
+      "nav_price": 37.23,
+      "as_of": "2026-12-02"
     },
     {
       "ticker": "QLD",
       "name": "ProShares Ultra QQQ",
       "aum_M": 13255.7,
       "aum_source": "yahoo_totalAssets",
-      "price": 73.35,
-      "nav_price": 73.46,
-      "as_of": "2026-12-01"
+      "price": 75.09,
+      "nav_price": 75.96,
+      "as_of": "2026-12-02"
     },
     {
       "ticker": "TQQQ",
       "name": "ProShares UltraPro QQQ",
       "aum_M": 32062.3,
       "aum_source": "yahoo_totalAssets",
-      "price": 50.37,
-      "nav_price": 50.59,
-      "as_of": "2026-12-01"
+      "price": 52.22,
+      "nav_price": 53.15,
+      "as_of": "2026-12-02"
     },
     {
       "ticker": "SQQQ",
       "name": "ProShares UltraPro Short QQQ",
       "aum_M": 2040.1,
       "aum_source": "yahoo_totalAssets",
-      "price": 44.23,
-      "nav_price": 44.08,
-      "as_of": "2026-12-01"
+      "price": 42.58,
+      "nav_price": 41.86,
+      "as_of": "2026-12-02"
     }
   ],
   "heuristic_flags": [
