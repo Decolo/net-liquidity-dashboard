@@ -136,6 +136,10 @@ def build_snapshot() -> Dict[str, Any]:
             if isinstance(layers.get("bc"), dict)
             else None
         ),
+        "move": s("MOVE"),
+        "sofr_minus_effr_bp": a.get("sofr_minus_effr_bp"),
+        "srf_latest_B": a.get("srf_latest_B"),
+        "srf_5d_cum_B": a.get("srf_5d_cum_B"),
     }
 
     # crude regime labels for UI only
@@ -308,6 +312,16 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if path == "/api/snapshot":
             self._json(200, build_snapshot())
+            return
+        if path == "/api/brief":
+            import build_site
+            snap = build_site.site_snapshot()
+            self._json(200, build_site.build_brief(snap, build_site.load_history()))
+            return
+        if path == "/api/series":
+            import build_site
+            snap = build_site.site_snapshot()
+            self._json(200, build_site.build_series(snap, build_site.load_history()))
             return
         if path == "/api/regime":
             self._json(200, regime_mod.classify())

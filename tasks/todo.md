@@ -88,3 +88,22 @@
   （结构性常态，否则永久黄灯）
 - brief.json 为两仓库契约（schema v1），模板生成无 LLM
 - 隐私：latest_holdings_liq.json 从未被 commit（已核实 git ls-files），.gitignore 防未来
+
+---
+
+# 美元水位计 v2 — ECharts 趋势图解版升级（2026-12-03 用户已确认原型）
+
+原型验证文件: `/Users/decolo/hermes-tmp/liquidity-dashboard-v2.html`
+
+## Checklist
+
+- [x] Slice 1: 数据源补齐 — `update.py` 新增 EFFR + 纽约联储 SRF 急诊回购并输出 `data/a_series_180d.json`；`update_bc.py` 新增 `^MOVE` 并输出 `data/bc_series_180d.json`（均容错降级，单源故障不中断构建）
+- [x] Slice 2: 站点与 API 序列契约（TDD）— `test_build_site.py` 先写 `TestSeriesArtifact` 测试 → `build_site.py` 生成 `site/api/series.json`（兼容 `brief_history.jsonl` 回退，保持 `api/brief.json` v1 不变）→ `server.py` 暴露 `/api/brief` 与 `/api/series`
+- [x] Slice 3: 前端 `web/index.html` 升级 — 替换为动态驱动的 ECharts 4 图趋势看板（双模式兼容 GitHub Pages 与本地 `:8765`，零硬编码数字，保留慢变量抽屉与本地可选持仓区）
+- [x] Slice 4: 文档同步与端到端验证 — 更新 `README.md`，跑通全量单测与本地静态页浏览器渲染检查，提交推送到 `origin/main` 并触发 GitHub Actions 部署验证线上页面
+
+## Review (2026-12-03)
+
+- 37 个单元测试全绿（含新增 `TestSeriesArtifact` 序列泄漏与构建产物断言，`api/brief.json` v1 契约完全向后兼容）
+- 静态构建产物 `site/` 经本地 HTTP + 真实浏览器实测：4 张 ECharts 画布与 95 天序列正常渲染，单位换算（万亿 → 亿，430 亿$ / TGA 9020 亿$）核验无误
+- 双模式兼容：GitHub Pages 静态模式与本地 `python server.py`（`:8765`）共享同一份 `web/index.html`

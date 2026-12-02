@@ -26,8 +26,10 @@ SERIES = {
     "RRPONTSYD": "Overnight Reverse Repo",
     "SOFR": "Secured Overnight Financing Rate",
     "IORB": "Interest on Reserve Balances",
+    "EFFR": "Effective Federal Funds Rate",
     "WRESBAL": "Reserve Balances",
 }
+NYFED_REPO_URL = "https://markets.newyorkfed.org/api/rp/repo/all/results/last/90.json"
 START = "2020-01-01"
 OUT_DIR = Path(__file__).parent / "charts"
 OUT_DIR.mkdir(exist_ok=True)
@@ -64,6 +66,24 @@ def fetch_btc() -> pd.Series:
     if isinstance(close, pd.DataFrame):
         close = close.iloc[:, 0]
     return close.dropna()
+
+
+def fetch_nyfed_srf() -> dict[str, float]:
+    """Best-effort NYFed Repo (SRF) accepted volume in $B by operationDate."""
+    try:
+        r = requests.get(NYFED_REPO_URL, timeout=20, headers={"User-Agent": "Mozilla/5.0"})
+        r.raise_for_status()
+        ops = (r.json().get("repo") or {}).get("operations") or []
+        by_day: dict[str, float] = {}
+        for op in ops:
+            if op.get("operationType") == "Repo" and op.get("operationDate"):
+                dt = str(op["operationDate"])
+                amt_b = round(float(op.get("totalAmtAccepted", 0.0)) / 1e9, 2)
+                by_day[dt] = round(by_day.get(dt, 0.0) + amt_b, 2)
+        return by_day
+    except Exception as exc:
+        print(f"  (NYFed SRF fetch skipped: {exc})")
+        return {}
 
 
 def styled_ax(ax: plt.Axes) -> None:
@@ -269,8 +289,11 @@ def write_status(
     rrp: pd.Series,
     sofr: pd.Series | None = None,
     iorb: pd.Series | None = None,
+    effr: pd.Series | None = None,
     wresbal: pd.Series | None = None,
+    srf_by_day: dict[str, float] | None = None,
 ) -> None:
+    json_mod = __import__("json")
     walcl_t = walcl / 1_000_000
     tga_t = tga / 1_000_000
     rrp_t = rrp / 1_000
@@ -329,8 +352,60 @@ def write_status(
                 i5 = float(iorb.loc[both[-6]])
                 latest["sofr_minus_iorb_bp_5d_ago"] = round((s5 - i5) * 100.0, 2)
 
+    if sofr is not None and effr is not None and not sofr.empty and not effr.empty:
+        both_se = sofr.dropna().index.intersection(effr.dropna().index)
+        if len(both_se) > 0:
+            d_se = both_se[-1]
+            latest["effr_pct"] = round(float(effr.loc[d_se]), 4)
+            latest["sofr_minus_effr_bp"] = round((float(sofr.loc[d_se]) - float(effr.loc[d_se])) * 100.0, 2)
+
+    srf_map = srf_by_day or {}
+    if srf_map:
+        srf_dates = sorted(srf_map.keys())
+        latest["srf_as_of"] = srf_dates[-1]
+        latest["srf_latest_B"] = round(float(srf_map[srf_dates[-1]]), 2)
+        latest["srf_5d_cum_B"] = round(sum(float(srf_map[k]) for k in srf_dates[-5:]), 2)
+
     (Path(__file__).parent / "latest.json").write_text(
-        __import__("json").dumps(latest, indent=2) + "\n", encoding="utf-8"
+        json_mod.dumps(latest, indent=2) + "\n", encoding="utf-8"
+    )
+
+    # Write trailing 180-day plumbing series for interactive ECharts
+    all_idx = net_t.index
+    if sofr is not None and not sofr.empty:
+        all_idx = all_idx.union(sofr.dropna().index)
+    for dt_s in srf_map:
+        all_idx = all_idx.union(pd.DatetimeIndex([pd.Timestamp(dt_s)]))
+    all_idx = all_idx.sort_values()[-180:]
+
+    net_re = net_t.reindex(all_idx).ffill()
+    d30_re = net_t.diff(30).reindex(all_idx).ffill() * 1000.0
+    tga_re = (tga_t * 1000.0).reindex(all_idx).ffill()
+    sofr_re = sofr.reindex(all_idx).ffill() if sofr is not None and not sofr.empty else pd.Series(index=all_idx, dtype=float)
+    iorb_re = iorb.reindex(all_idx).ffill() if iorb is not None and not iorb.empty else pd.Series(index=all_idx, dtype=float)
+    effr_re = effr.reindex(all_idx).ffill() if effr is not None and not effr.empty else pd.Series(index=all_idx, dtype=float)
+
+    rows_180 = []
+    for ts in all_idx:
+        ds = ts.strftime("%Y-%m-%d")
+        sv = None if pd.isna(sofr_re.loc[ts]) else round(float(sofr_re.loc[ts]), 2)
+        iv = None if pd.isna(iorb_re.loc[ts]) else round(float(iorb_re.loc[ts]), 2)
+        ev = None if pd.isna(effr_re.loc[ts]) else round(float(effr_re.loc[ts]), 2)
+        rows_180.append({
+            "d": ds,
+            "net_T": None if pd.isna(net_re.loc[ts]) else round(float(net_re.loc[ts]), 3),
+            "d30_B": None if pd.isna(d30_re.loc[ts]) else round(float(d30_re.loc[ts]), 1),
+            "tga_B": None if pd.isna(tga_re.loc[ts]) else round(float(tga_re.loc[ts]), 1),
+            "sofr": sv,
+            "effr": ev,
+            "sofr_iorb": round((sv - iv) * 100.0, 1) if sv is not None and iv is not None else None,
+            "sofr_effr": round((sv - ev) * 100.0, 1) if sv is not None and ev is not None else None,
+            "srf_B": round(float(srf_map.get(ds, 0.0)), 2),
+        })
+    data_dir = Path(__file__).parent / "data"
+    data_dir.mkdir(exist_ok=True)
+    (data_dir / "a_series_180d.json").write_text(
+        json_mod.dumps(rows_180, ensure_ascii=False) + "\n", encoding="utf-8"
     )
 
 
@@ -343,10 +418,16 @@ def main() -> int:
     print(f"  WTREGEN:   {len(tga):>5} pts, latest {tga.index[-1].date()}  ${tga.iloc[-1]/1_000_000:.2f}T")
     print(f"  RRPONTSYD: {len(rrp):>5} pts, latest {rrp.index[-1].date()}  ${rrp.iloc[-1]/1_000:.2f}T")
 
-    print("Fetching funding + reserves (SOFR, IORB, WRESBAL)...")
+    print("Fetching funding + reserves (SOFR, IORB, EFFR, WRESBAL, NYFed SRF)...")
     sofr = fetch_fred("SOFR")
     iorb = fetch_fred("IORB")
+    try:
+        effr = fetch_fred("EFFR")
+    except Exception as exc:
+        print(f"  (EFFR fetch skipped: {exc})")
+        effr = pd.Series(dtype=float)
     wresbal = fetch_fred("WRESBAL")
+    srf_by_day = fetch_nyfed_srf()
     print(f"  SOFR:      {len(sofr):>5} pts, latest {sofr.index[-1].date()}  {sofr.iloc[-1]:.2f}%")
     print(f"  IORB:      {len(iorb):>5} pts, latest {iorb.index[-1].date()}  {iorb.iloc[-1]:.2f}%")
     both = sofr.dropna().index.intersection(iorb.dropna().index)
@@ -354,6 +435,9 @@ def main() -> int:
         sp_bp = (float(sofr.loc[both[-1]]) - float(iorb.loc[both[-1]])) * 100.0
         print(f"  SOFR−IORB: {sp_bp:+.1f} bp  (as of {both[-1].date()})")
     print(f"  WRESBAL:   {len(wresbal):>5} pts, latest {wresbal.index[-1].date()}  ${wresbal.iloc[-1]/1_000_000:.2f}T")
+    if srf_by_day:
+        last_srf_d = sorted(srf_by_day.keys())[-1]
+        print(f"  NYFed SRF: {len(srf_by_day):>5} ops, latest {last_srf_d}  ${srf_by_day[last_srf_d]:.2f}B")
 
     print("Fetching BTC/USD...")
     btc = fetch_btc()
@@ -370,8 +454,8 @@ def main() -> int:
     print(f"  wrote {p2}")
     print(f"  wrote {p3}")
 
-    write_status(walcl, tga, rrp, sofr=sofr, iorb=iorb, wresbal=wresbal)
-    print("Wrote latest.json")
+    write_status(walcl, tga, rrp, sofr=sofr, iorb=iorb, effr=effr, wresbal=wresbal, srf_by_day=srf_by_day)
+    print("Wrote latest.json + data/a_series_180d.json")
     return 0
 
 

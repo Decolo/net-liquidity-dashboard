@@ -274,5 +274,49 @@ class TestBriefSchema(unittest.TestCase):
             self.assertIn(k, v)
 
 
+class TestSeriesArtifact(unittest.TestCase):
+    """site/api/series.json feeds the 4 interactive ECharts panels."""
+
+    def test_build_series_falls_back_to_history_and_is_leak_free(self):
+        import json as _json
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        import build_site
+
+        fake_hist = [
+            {"date": "2026-11-28", "net_liquidity_T": 5.83, "delta_30d_T": -0.041,
+             "vix": 26.8, "hy_oas": 3.77, "sofr_iorb_bp": 5.0},
+            {"date": "2026-11-30", "net_liquidity_T": 5.83, "delta_30d_T": -0.042,
+             "vix": 23.81, "hy_oas": 3.68, "sofr_iorb_bp": 8.0},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            empty_dir = Path(tmp)
+            with mock.patch.object(build_site, "DATA_DIR", empty_dir):
+                series = build_site.build_series(build_site.site_snapshot(), fake_hist)
+
+        self.assertEqual(series["schema_version"], 1)
+        self.assertGreaterEqual(len(series["rows"]), 2)
+        last = series["rows"][-1]
+        for k in ("d", "net_T", "d30_B", "sofr_iorb", "srf_B", "hy", "move", "vix", "jpy"):
+            self.assertIn(k, last)
+        text = _json.dumps(series, ensure_ascii=False)
+        self.assertNotIn("/Users/", text)
+        self.assertNotIn("holdings", text)
+
+    def test_write_site_emits_series_json(self):
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        import build_site
+
+        with tempfile.TemporaryDirectory() as tmp:
+            hist = Path(tmp) / "h.jsonl"
+            site = Path(tmp) / "site"
+            with mock.patch.object(build_site, "HISTORY_PATH", hist):
+                build_site.write_site(site)
+            self.assertTrue((site / "api" / "series.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

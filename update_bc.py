@@ -42,6 +42,7 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import pandas as pd
 import requests
+import yfinance as yf
 
 FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
 START = "2020-01-01"
@@ -85,6 +86,20 @@ def fetch_fred(series: str) -> pd.Series:
     df = df.rename(columns={"observation_date": "date", series: "value"})
     df = df.dropna().set_index("date").sort_index()
     return df["value"].astype(float)
+
+
+def fetch_move() -> pd.Series:
+    """Best-effort ICE BofA MOVE Index via Yahoo Finance (^MOVE)."""
+    for period in ("6mo", "3mo", "1mo"):
+        try:
+            h = yf.Ticker("^MOVE").history(period=period)
+            if h is not None and not h.empty and "Close" in h:
+                s = h["Close"].dropna()
+                s.index = pd.to_datetime(s.index).tz_localize(None).normalize()
+                return s.sort_index()
+        except Exception:
+            continue
+    return pd.Series(dtype=float)
 
 
 def styled_ax(ax: plt.Axes) -> None:
@@ -217,6 +232,7 @@ def write_status(
     data: dict[str, pd.Series],
     funding: dict[str, pd.Series],
     spreads: dict[str, pd.Series],
+    move: pd.Series | None = None,
 ) -> dict:
     payload = {
         "updated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -325,8 +341,53 @@ def write_status(
         "true XCCY basis and C microstructure are NOT in this feed."
     )
 
+    if move is not None and not move.dropna().empty:
+        ms = move.dropna()
+        payload["series"]["MOVE"] = {
+            "name": "ICE BofA MOVE Index",
+            "layer": "B-rates-vol",
+            "as_of": ms.index[-1].strftime("%Y-%m-%d"),
+            "value": round(float(ms.iloc[-1]), 2),
+            "chg_5d": _chg(ms, 5),
+            "chg_20d": _chg(ms, 20),
+        }
+
     path = ROOT / "latest_bc.json"
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+    # Write trailing 180-day B/C series for interactive ECharts
+    hy_s = data["BAMLH0A0HYM2"].dropna()
+    ig_s = data["BAMLC0A0CM"].dropna()
+    vix_s = data["VIXCLS"].dropna()
+    jpy_s = data["DEXJPUS"].dropna()
+    mv_s = move.dropna() if move is not None else pd.Series(dtype=float)
+
+    bc_idx = hy_s.index.union(vix_s.index).union(jpy_s.index)
+    if not mv_s.empty:
+        bc_idx = bc_idx.union(mv_s.index)
+    bc_idx = bc_idx.sort_values()[-180:]
+
+    hy_re = hy_s.reindex(bc_idx).ffill()
+    ig_re = ig_s.reindex(bc_idx).ffill()
+    vix_re = vix_s.reindex(bc_idx).ffill()
+    jpy_re = jpy_s.reindex(bc_idx).ffill()
+    mv_re = mv_s.reindex(bc_idx).ffill() if not mv_s.empty else pd.Series(index=bc_idx, dtype=float)
+
+    bc_rows = []
+    for ts in bc_idx:
+        bc_rows.append({
+            "d": ts.strftime("%Y-%m-%d"),
+            "hy": None if pd.isna(hy_re.loc[ts]) else round(float(hy_re.loc[ts]), 2),
+            "ig": None if pd.isna(ig_re.loc[ts]) else round(float(ig_re.loc[ts]), 2),
+            "vix": None if pd.isna(vix_re.loc[ts]) else round(float(vix_re.loc[ts]), 2),
+            "jpy": None if pd.isna(jpy_re.loc[ts]) else round(float(jpy_re.loc[ts]), 2),
+            "move": None if pd.isna(mv_re.loc[ts]) else round(float(mv_re.loc[ts]), 2),
+        })
+    data_dir = ROOT / "data"
+    data_dir.mkdir(exist_ok=True)
+    (data_dir / "bc_series_180d.json").write_text(
+        json.dumps(bc_rows, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     return payload
 
 
@@ -340,6 +401,13 @@ def main() -> int:
             f"  {code:14s} {len(s):>5} pts  "
             f"latest {s.index[-1].date()}  {s.iloc[-1]:.4g}  ({meta['layer']})"
         )
+
+    print("Fetching MOVE index (Yahoo ^MOVE)...")
+    move = fetch_move()
+    if move.empty:
+        print("  (MOVE fetch returned empty — skipped)")
+    else:
+        print(f"  {'MOVE':14s} {len(move):>5} pts  latest {move.index[-1].date()}  {move.iloc[-1]:.2f}  (B-rates-vol)")
 
     print("Fetching funding stress slice (CP, bills, foreign RRP)...")
     funding: dict[str, pd.Series] = {}
@@ -363,8 +431,8 @@ def main() -> int:
     out2 = plot_funding_stress(funding, spreads)
     print(f"  wrote {out2}")
 
-    payload = write_status(data, funding, spreads)
-    print("Wrote latest_bc.json")
+    payload = write_status(data, funding, spreads, move=move)
+    print("Wrote latest_bc.json + data/bc_series_180d.json")
     print("Heuristic flags:", payload.get("heuristic_flags") or "(none)")
     return 0
 

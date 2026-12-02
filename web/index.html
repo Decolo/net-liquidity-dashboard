@@ -1,600 +1,1205 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>美元流动性 · 极简看板</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>美元市场水位计 · 趋势图解版</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
   <style>
-    :root {
-      --bg: #0b0f14;
-      --card: #141b24;
-      --line: #243041;
-      --text: #e8eef6;
-      --muted: #8b9bb0;
-      --ok: #3dd68c;
-      --bad: #f07178;
-      --warn: #e6b450;
-      --blue: #5eb1ff;
+    :root[data-theme="dark"] {
+      --bg: #080c14;
+      --bg-elev: #0f1623;
+      --card: #121b2b;
+      --card-hover: #162236;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.26);
+      --text: #f1f5f9;
+      --text-sec: #94a3b8;
+      --text-dim: #64748b;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.13);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #f43f5e;
+      --red-bg: rgba(244, 63, 94, 0.14);
+      --blue: #38bdf8;
+      --purple: #a78bfa;
+      --shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
+      --grid-line: rgba(148, 163, 184, 0.09);
+      --tooltip-bg: rgba(15, 22, 35, 0.96);
     }
-    * { box-sizing: border-box; }
+    :root[data-theme="light"] {
+      --bg: #f4f6fb;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-hover: #f8fafc;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --text-sec: #475569;
+      --text-dim: #64748b;
+      --green: #059669;
+      --green-bg: rgba(5, 150, 105, 0.11);
+      --amber: #d97706;
+      --amber-bg: rgba(217, 119, 6, 0.12);
+      --red: #e11d48;
+      --red-bg: rgba(225, 29, 72, 0.11);
+      --blue: #0284c7;
+      --purple: #7c3aed;
+      --shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.07);
+      --grid-line: rgba(15, 23, 42, 0.07);
+      --tooltip-bg: rgba(255, 255, 255, 0.97);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: ui-sans-serif, system-ui, -apple-system, "PingFang SC", "Segoe UI", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 56px;
+      transition: background 0.2s ease, color 0.2s ease;
     }
-    header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--line);
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 20px 0;
+    }
+
+    .topbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
       justify-content: space-between;
-      align-items: flex-start;
-    }
-    h1 { margin: 0; font-size: 1.1rem; font-weight: 650; }
-    .meta { color: var(--muted); font-size: .82rem; margin-top: 4px; }
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    button, .linkbtn {
-      background: #1a2330;
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 7px 11px;
-      font-size: .82rem;
-      cursor: pointer;
-      text-decoration: none;
-    }
-    button.primary { background: #1a3a5c; border-color: #2a5a8c; }
-    main { max-width: 920px; margin: 0 auto; padding: 18px 16px 48px; }
-    .howto {
-      background: #121820;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px 14px;
-      color: var(--muted);
-      font-size: .88rem;
-      margin-bottom: 16px;
-    }
-    .howto b { color: var(--text); }
-    .qgrid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
+      align-items: center;
+      gap: 14px;
       margin-bottom: 18px;
     }
-    @media (min-width: 760px) {
-      .qgrid { grid-template-columns: 1fr 1fr 1fr; }
-    }
-    .qcard {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .qcard .q { font-size: .78rem; color: var(--muted); margin-bottom: 6px; }
-    .qcard .a {
-      font-size: 1.35rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-    .qcard .why { font-size: .84rem; color: var(--muted); }
-    .tone-ok { color: var(--ok); }
-    .tone-bad { color: var(--bad); }
-    .tone-warn { color: var(--warn); }
-    .tone-flat { color: var(--text); }
-    section {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    section h2 {
-      margin: 0 0 10px;
-      font-size: .95rem;
-      font-weight: 650;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: .86rem; }
-    th, td {
-      text-align: left;
-      padding: 8px 6px;
-      border-bottom: 1px solid var(--line);
-      vertical-align: top;
-    }
-    th {
-      color: var(--muted);
-      font-size: .72rem;
-      font-weight: 600;
-      text-transform: none;
-      letter-spacing: 0;
-    }
-    td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
-    .tag {
-      display: inline-block;
-      font-size: .7rem;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: #1c2836;
-      color: var(--blue);
-      margin-right: 6px;
-    }
-    .regime-row {
+    .brand {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
+      align-items: center;
+      gap: 12px;
     }
-    .rtag {
-      display: inline-block;
-      font-size: .78rem;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: #121820;
-      color: var(--text);
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 0 5px var(--amber-bg);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
     }
-    .rtag.ok { border-color: #1f5c40; color: var(--ok); }
-    .rtag.bad { border-color: #6b2a30; color: var(--bad); }
-    .rtag.warn { border-color: #6b5520; color: var(--warn); }
-    .rtag.flat { color: var(--muted); }
-    .dates {
-      font-size: .75rem;
-      color: var(--muted);
+    .brand-dot.green { background: var(--green); box-shadow: 0 0 0 5px var(--green-bg); }
+    .brand-dot.red { background: var(--red); box-shadow: 0 0 0 5px var(--red-bg); }
+    .brand h1 {
+      font-size: 1.22rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-sec);
       margin-top: 2px;
     }
-    details {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-      color: var(--muted);
-      font-size: .86rem;
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
-    details summary {
-      cursor: pointer;
-      color: var(--text);
+    .seg {
+      display: inline-flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .seg button {
+      background: transparent;
+      color: var(--text-sec);
+      border: 0;
+      padding: 6px 12px;
+      font-size: 0.8rem;
       font-weight: 600;
-      font-size: .9rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    details[open] summary { margin-bottom: 8px; }
-    .charts {
+    .seg button.active {
+      background: var(--card-hover);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .btn-ghost, a.btn-ghost {
+      background: var(--bg-elev);
+      color: var(--text-sec);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--border-strong); }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .hero-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge.amber, .badge.yellow { background: var(--amber-bg); color: var(--amber); }
+    .badge.green { background: var(--green-bg); color: var(--green); }
+    .badge.red { background: var(--red-bg); color: var(--red); }
+
+    .verdict {
+      font-size: 1.0rem;
+      font-weight: 650;
+    }
+    .asof {
+      font-size: 0.76rem;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pipeline {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(4, 1fr);
       gap: 10px;
     }
-    @media (min-width: 700px) {
-      .charts { grid-template-columns: 1fr 1fr; }
+    @media (max-width: 820px) {
+      .pipeline { grid-template-columns: repeat(2, 1fr); }
     }
-    .charts figure {
-      margin: 0;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      overflow: hidden;
-      background: #000;
+    .pipe-step {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    .charts img { width: 100%; display: block; }
-    .charts figcaption {
-      padding: 6px 10px;
-      font-size: .75rem;
-      color: var(--muted);
-      background: #10161e;
+    .pipe-step:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
     }
-    .err { color: var(--bad); }
-    .foot {
-      margin-top: 8px;
-      font-size: .78rem;
-      color: var(--muted);
+    .pipe-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-sec);
     }
-    /* ── hero (Pages static mode; hidden on local server) ── */
-    .hero-top { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .hero-pill {
+    .pipe-val {
+      font-size: 0.95rem;
       font-weight: 700;
-      font-size: .9rem;
-      padding: 4px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
+      font-variant-numeric: tabular-nums;
     }
-    .hero-pill.green { background: #123324; color: var(--ok); border-color: #1f5c40; }
-    .hero-pill.yellow { background: #33290f; color: var(--warn); border-color: #6b5520; }
-    .hero-pill.red { background: #3a161a; color: var(--bad); border-color: #6b2a30; }
-    .hero-headline { font-size: 1.05rem; font-weight: 650; }
-    .hero-drivers { margin: 10px 0 4px; padding-left: 20px; color: var(--muted); font-size: .86rem; }
-    .hero-spark { margin-top: 8px; }
-    .hero-spark svg { width: 100%; height: 44px; display: block; }
+    .pipe-sub {
+      font-size: 0.75rem;
+      color: var(--text-dim);
+    }
+    .dot-sm {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-sm.amber, .dot-sm.yellow { background: var(--amber); }
+    .dot-sm.green { background: var(--green); }
+    .dot-sm.red { background: var(--red); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 18px 14px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card.flash {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .step-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--blue);
+      letter-spacing: 0.02em;
+      margin-bottom: 2px;
+    }
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+    .kpi-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .kpi-big {
+      font-size: 1.55rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--text-sec);
+      font-variant-numeric: tabular-nums;
+    }
+    .analogy {
+      font-size: 0.82rem;
+      color: var(--text-sec);
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      background: var(--bg-elev);
+      border-radius: 8px;
+      border-left: 3px solid var(--blue);
+    }
+    .chart-box {
+      width: 100%;
+      height: 255px;
+    }
+    .how-read {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.77rem;
+      color: var(--text-dim);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .watch-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.83rem;
+    }
+    .watch-title {
+      font-weight: 700;
+      color: var(--amber);
+      white-space: nowrap;
+    }
+    .watch-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      color: var(--text-sec);
+    }
+    .watch-items b { color: var(--text); }
+
+    details.drawer {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+    }
+    details.drawer summary {
+      cursor: pointer;
+      font-weight: 650;
+      font-size: 0.9rem;
+      color: var(--text-sec);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.drawer summary::-webkit-details-marker { display: none; }
+    details.drawer summary::after {
+      content: "展开查看 ▾";
+      font-size: 0.78rem;
+      color: var(--blue);
+    }
+    details.drawer[open] summary::after { content: "收起 ▴"; }
+
+    .slow-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+    @media (max-width: 900px) {
+      .slow-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .slow-grid { grid-template-columns: 1fr; }
+    }
+    .slow-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .slow-name { font-size: 0.78rem; color: var(--text-sec); margin-bottom: 4px; }
+    .slow-num { font-size: 1.18rem; font-weight: 750; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+    .slow-desc { font-size: 0.75rem; color: var(--text-dim); }
+    .bar-track {
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 7px 0;
+    }
+    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+
+    .rules-foot {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.76rem;
+      color: var(--text-dim);
+    }
+    .rule-pill {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    table.mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.82rem;
+    }
+    table.mini-table th, table.mini-table td {
+      text-align: left;
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.mini-table th { color: var(--text-dim); font-weight: 600; font-size: 0.74rem; }
+    .err-msg { color: var(--red); font-size: 0.84rem; }
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>美元流动性 · 极简看板</h1>
-      <div class="meta" id="hdr">加载中…</div>
-    </div>
-    <div class="actions">
-      <button class="primary" onclick="load()">刷新显示</button>
-      <button id="pull-btn" onclick="pull('daily')">重新拉日频数据</button>
-      <a class="linkbtn" id="report-link" href="/api/report" target="_blank">文本报告</a>
-    </div>
-  </header>
-
-  <main>
-    <div class="howto">
-      <b>怎么看（30 秒）</b><br/>
-      先看下面三张「大白话结论」→ 再扫表里的<strong>数据日</strong>（数字属于哪一天）和<strong>拉取日</strong>（我们什么时候下载的）。<br/>
-      两天可以不一样：例如今天拉取，FRED 数字仍可能停在上周五。<br/>
-      这不是买卖按钮；A=银行体系水管，不等于股价涨跌。
-    </div>
-
-    <section id="hero" hidden>
-      <div class="hero-top">
-        <span id="hero-pill" class="hero-pill">—</span>
-        <span id="hero-headline" class="hero-headline"></span>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" id="brand-dot"></span>
+        <div>
+          <h1>美元市场水位计 · 趋势图解版</h1>
+          <div class="brand-sub">顺着「水库 ➔ 水管 ➔ 企业 ➔ 股市」看 4 张图，虚线就是警戒线</div>
+        </div>
       </div>
-      <ul id="hero-drivers" class="hero-drivers"></ul>
-      <div id="hero-spark" class="hero-spark"></div>
-      <div class="dates" id="hero-meta"></div>
+      <div class="controls">
+        <div class="seg" id="range-seg">
+          <button data-days="30">近 1 个月</button>
+          <button data-days="60">近 2 个月</button>
+          <button data-days="180" class="active">近半年全貌</button>
+        </div>
+        <button class="btn-ghost" id="pull-btn" style="display:none" onclick="pullDaily()">重新拉数据</button>
+        <a class="btn-ghost" id="report-link" href="report.txt" target="_blank">纯文本版</a>
+        <button class="btn-ghost" id="theme-btn" onclick="toggleTheme()">切换浅色</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-main">
+        <div class="hero-left">
+          <span class="badge amber" id="hero-badge">加载中…</span>
+          <div class="verdict" id="hero-verdict">正在读取最新美元流动性数据…</div>
+        </div>
+        <div class="asof" id="asof-txt">—</div>
+      </div>
+
+      <div class="pipeline">
+        <div class="pipe-step" onclick="jumpCard('card-1')">
+          <div class="pipe-top"><span>① 央行总水库</span><span class="dot-sm amber" id="p1-dot"></span></div>
+          <div class="pipe-val" id="p1-val">—</div>
+          <div class="pipe-sub" id="p1-sub">—</div>
+        </div>
+        <div class="pipe-step" onclick="jumpCard('card-2')">
+          <div class="pipe-top"><span>② 银行隔夜水管</span><span class="dot-sm amber" id="p2-dot"></span></div>
+          <div class="pipe-val" id="p2-val">—</div>
+          <div class="pipe-sub" id="p2-sub">—</div>
+        </div>
+        <div class="pipe-step" onclick="jumpCard('card-3')">
+          <div class="pipe-top"><span>③ 企业借债信用</span><span class="dot-sm green" id="p3-dot"></span></div>
+          <div class="pipe-val" id="p3-val">—</div>
+          <div class="pipe-sub" id="p3-sub">—</div>
+        </div>
+        <div class="pipe-step" onclick="jumpCard('card-4')">
+          <div class="pipe-top"><span>④ 股市心率与外资</span><span class="dot-sm amber" id="p4-dot"></span></div>
+          <div class="pipe-val" id="p4-val">—</div>
+          <div class="pipe-sub" id="p4-sub">—</div>
+        </div>
+      </div>
     </section>
 
-    <div class="regime-row" id="regime" title="制度标记：数据的背景故事，非交易信号"></div>
+    <div class="grid">
+      <article class="card" id="card-1">
+        <div class="card-head">
+          <div>
+            <div class="step-label">第 1 站 · 源头水量（A层）</div>
+            <div class="card-title">池子里的活水在变多还是变少？</div>
+          </div>
+          <span class="badge amber" id="c1-badge">—</span>
+        </div>
+        <div class="kpi-row">
+          <span class="kpi-big" id="c1-big">—</span>
+          <span class="kpi-sub" id="c1-sub">—</span>
+        </div>
+        <div class="analogy" id="c1-analogy">看央行总资产减去政府水库与逆回购后的可用活水变化。</div>
+        <div class="chart-box" id="chart-water"></div>
+        <div class="how-read">
+          <span>读图：蓝线看总水位；底下绿柱=在放水，红柱=在抽水</span>
+          <span id="c1-date">数据日：—</span>
+        </div>
+      </article>
 
-    <div class="qgrid" id="answers">
-      <div class="qcard"><div class="q">加载中</div></div>
+      <article class="card" id="card-2">
+        <div class="card-head">
+          <div>
+            <div class="step-label">第 2 站 · 隔夜水价（A层）</div>
+            <div class="card-title">银行之间借一晚现金贵不贵？</div>
+          </div>
+          <span class="badge amber" id="c2-badge">—</span>
+        </div>
+        <div class="kpi-row">
+          <span class="kpi-big" id="c2-big">—</span>
+          <span class="kpi-sub" id="c2-sub">—</span>
+        </div>
+        <div class="analogy" id="c2-analogy">对比当铺押国债借钱利息与央行准备金利息，判断银行手头紧不紧。</div>
+        <div class="chart-box" id="chart-price"></div>
+        <div class="how-read">
+          <span>读图：橙线冲过 +15 红虚线=抢钱警报；红柱=去央行挂急诊金额</span>
+          <span id="c2-date">数据日：—</span>
+        </div>
+      </article>
+
+      <article class="card" id="card-3">
+        <div class="card-head">
+          <div>
+            <div class="step-label">第 3 站 · 企业信用与债市（B层）</div>
+            <div class="card-title">水管紧了，伤到实体企业借钱了吗？</div>
+          </div>
+          <span class="badge green" id="c3-badge">—</span>
+        </div>
+        <div class="kpi-row">
+          <span class="kpi-big" id="c3-big">—</span>
+          <span class="kpi-sub" id="c3-sub">—</span>
+        </div>
+        <div class="analogy" id="c3-analogy">看差公司发债多交的违约保费和债市波动，区分“银行缺零钱”与“企业倒闭潮”。</div>
+        <div class="chart-box" id="chart-credit"></div>
+        <div class="how-read">
+          <span>读图：紫线只要远低于 4.5% 红虚线，实体信贷就还在安全区</span>
+          <span id="c3-date">数据日：—</span>
+        </div>
+      </article>
+
+      <article class="card" id="card-4">
+        <div class="card-head">
+          <div>
+            <div class="step-label">第 4 站 · 股市现场与跨国资金（B/C层）</div>
+            <div class="card-title">股市慌不慌？借日元的便宜钱跑了吗？</div>
+          </div>
+          <span class="badge amber" id="c4-badge">—</span>
+        </div>
+        <div class="kpi-row">
+          <span class="kpi-big" id="c4-big">—</span>
+          <span class="kpi-sub" id="c4-sub">—</span>
+        </div>
+        <div class="analogy" id="c4-analogy">同时观察美股恐慌心率与日元汇率，防备跨国套息资金突然平仓抽水。</div>
+        <div class="chart-box" id="chart-market"></div>
+        <div class="how-read">
+          <span>读图：粉线落回 20 下才算稳；冰蓝线若突然暴跌跳水=日元急涨抽水</span>
+          <span id="c4-date">数据日：—</span>
+        </div>
+      </article>
     </div>
 
-    <section>
-      <h2><span class="tag">主表</span>日常观察（A + 信用/波动/日元）</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>看什么</th>
-            <th>现在读数</th>
-            <th>数据日</th>
-            <th>一句话</th>
-          </tr>
-        </thead>
-        <tbody id="main-body"></tbody>
-      </table>
-      <div class="foot" id="pull-note"></div>
+    <section class="watch-bar">
+      <div class="watch-title">当前重点信号：</div>
+      <div class="watch-items" id="watch-items">
+        <span>正在汇总制度状态…</span>
+      </div>
     </section>
 
-    <details>
-      <summary>慢变量（不是每天盯）· FINRA / ICI / 发债文件</summary>
-      <table>
-        <thead>
-          <tr><th>项目</th><th>读数</th><th>数据日/范围</th><th>说明</th></tr>
-        </thead>
-        <tbody id="slow-body"></tbody>
-      </table>
+    <details class="drawer">
+      <summary>平时不用看 · 慢变量与场外筹码温度（周更 / 月更，点击展开）</summary>
+      <div class="slow-grid">
+        <div class="slow-card">
+          <div class="slow-name">大盘真实健康度（站上50日均线板块占比）</div>
+          <div class="slow-num" id="s-breadth">—</div>
+          <div class="bar-track"><div class="bar-fill" id="s-breadth-bar" style="width:0%;background:var(--green)"></div></div>
+          <div class="slow-desc" id="s-breadth-desc">低于 30% 才算普跌；指数涨但占比低说明少数巨头硬撑。</div>
+        </div>
+        <div class="slow-card">
+          <div class="slow-name">全美股民借钱炒股总账（FINRA 融资）</div>
+          <div class="slow-num" id="s-margin">—</div>
+          <div class="bar-track"><div class="bar-fill" id="s-margin-bar" style="width:75%;background:var(--amber)"></div></div>
+          <div class="slow-desc" id="s-margin-desc">月更指标：杠杆总量高位拐头向下时，警惕连环补保证金。</div>
+        </div>
+        <div class="slow-card">
+          <div class="slow-name">散户杠杆 ETF 押注规模（SOXL/TQQQ等）</div>
+          <div class="slow-num" id="s-lev">—</div>
+          <div class="bar-track"><div class="bar-fill" id="s-lev-bar" style="width:60%;background:var(--blue)"></div></div>
+          <div class="slow-desc" id="s-lev-desc">衡量短线赌性热度；急剧缩水通常代表交易盘认输离场。</div>
+        </div>
+        <div class="slow-card">
+          <div class="slow-name">基金搬钱与大厂发债（ICI 周流向 / SEC）</div>
+          <div class="slow-num" id="s-flow">—</div>
+          <div class="bar-track"><div class="bar-fill" id="s-flow-bar" style="width:50%;background:var(--purple)"></div></div>
+          <div class="slow-desc" id="s-flow-desc">看共同基金+ETF 净流向，及科技大厂借债修 AI 机房披露节奏。</div>
+        </div>
+      </div>
+
+      <div class="rules-foot">
+        <span class="rule-pill">防坑口诀 1：备用池 RRP 清零只代表没缓冲垫，不代表自动利好或立刻崩盘</span>
+        <span class="rule-pill">防坑口诀 2：第 2 站水管紧 ≠ 第 3 站企业破产，两张图同时亮红灯才叫危机</span>
+        <span class="rule-pill">防坑口诀 3：GitHub Actions 每日自动更新 · 本页仅展示资金松紧环境</span>
+      </div>
     </details>
 
-    <details id="holdings-details">
-      <summary>可选 · 我的持仓微观（Longbridge，持仓常变，仅供参考）</summary>
-      <div id="holdings" class="foot">—</div>
+    <details class="drawer" id="holdings-drawer" style="display:none">
+      <summary>本地可选 · 我的持仓微观快照（Longbridge，仅本机可见）</summary>
+      <div id="holdings-box"></div>
     </details>
-
-    <details>
-      <summary>图（上次日频脚本生成）</summary>
-      <div class="charts" id="charts"></div>
-    </details>
-
-    <div class="foot">
-      纪律：准备金/净流动性 ≠ 美元指数；RRP 降到接近 0 ≠ 自动利多；公司发债 ≠ 美联储放水。<br/>
-      <span id="data-dir">数据目录：~/net-liquidity-dashboard</span>
-    </div>
-  </main>
+  </div>
 
   <script>
     const $ = (id) => document.getElementById(id);
-    const n = (v, d=2) => (v == null || Number.isNaN(Number(v))) ? '—' : Number(v).toFixed(d);
+    const fmt = (v, d = 2) => (v == null || Number.isNaN(Number(v))) ? '—' : Number(v).toFixed(d);
 
-    // Dual-mode page: served by server.py (live pulls, holdings) or deployed
-    // to GitHub Pages (static JSON, hero brief). Hostname alone can't tell
-    // them apart (a local static server is also 127.0.0.1), so probe for the
-    // server-only /api/health endpoint once at boot.
     let IS_SERVER = false;
-    const RATING_ZH = { green: '🟢 充裕', yellow: '🟡 正常偏紧', red: '🔴 紧张' };
+    let SERIES_ROWS = [];
+    let currentDays = 180;
+    const charts = {};
 
-    function applyMode() {
-      if (IS_SERVER) return;
-      $('pull-btn').style.display = 'none';
-      $('report-link').href = 'report.txt';
-      $('holdings-details').remove();
-      $('data-dir').textContent = '数据源：FRED / SEC / FINRA / ICI · GitHub Actions 每日自动更新';
+    const RATING_MAP = {
+      green: ['🟢 水位充裕', 'green'],
+      yellow: ['🟡 正常偏紧', 'amber'],
+      red: ['🔴 资金紧张', 'red']
+    };
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     }
 
-    async function boot() {
-      try {
-        const r = await fetch('/api/health', { cache: 'no-store' });
-        IS_SERVER = r.ok;
-      } catch (e) { /* static mode */ }
-      applyMode();
-      load();
-      loadHero();
+    function setBadge(el, text, tone) {
+      if (!el) return;
+      el.textContent = text;
+      el.className = 'badge ' + tone;
     }
 
-    function toneWord(kind, value) {
-      // kind: water | price | risk
-      if (kind === 'water') {
-        if (value == null) return ['—', 'tone-flat'];
-        if (value > 0.02) return ['偏加水（近月）', 'tone-ok'];
-        if (value < -0.02) return ['偏抽水（近月）', 'tone-bad'];
-        return ['水位变化不大', 'tone-flat'];
-      }
-      if (kind === 'price') {
-        if (value == null) return ['—', 'tone-flat'];
-        if (value >= 15) return ['隔夜偏紧/偏贵', 'tone-bad'];
-        if (value <= 0) return ['隔夜不贵', 'tone-ok'];
-        return ['中性附近', 'tone-warn'];
-      }
-      if (kind === 'risk') {
-        // value = {hy, vix}
-        const hy = value?.hy, vix = value?.vix;
-        if (hy == null && vix == null) return ['—', 'tone-flat'];
-        if ((hy != null && hy >= 4.5) || (vix != null && vix >= 25)) return ['信用/波动偏紧', 'tone-bad'];
-        if ((hy != null && hy <= 3.5) && (vix != null && vix < 20)) return ['信用/波动偏平静', 'tone-ok'];
-        return ['中性', 'tone-flat'];
-      }
-      return ['—', 'tone-flat'];
+    function setDot(el, tone) {
+      if (!el) return;
+      el.className = 'dot-sm ' + tone;
     }
 
-    function seriesAsOf(bc, key) {
-      return (bc?.series?.[key]?.as_of) || '—';
-    }
-    function seriesVal(bc, key) {
-      return bc?.series?.[key]?.value;
+    function shortDate(d) {
+      return d ? d.slice(5) : '';
     }
 
-    async function load() {
-      try {
-        const r = await fetch(IS_SERVER ? '/api/snapshot' : './snapshot.json', { cache: 'no-store' });
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        const snap = await r.json();
-        render(snap);
-      } catch (e) {
-        $('hdr').innerHTML = IS_SERVER
-          ? `<span class="err">加载失败：${e}。确认 python server.py 在跑。</span>`
-          : `<span class="err">数据加载失败：${e}。今日构建可能尚未完成，稍后再试。</span>`;
-      }
+    function sliceRows(days) {
+      if (!Array.isArray(SERIES_ROWS) || !SERIES_ROWS.length) return [];
+      if (days >= SERIES_ROWS.length) return SERIES_ROWS;
+      return SERIES_ROWS.slice(SERIES_ROWS.length - days);
     }
 
-    // ── hero (static Pages mode only) ──
-    function sparklineSVG(values) {
-      if (!Array.isArray(values) || values.length < 2) return '';
-      const w = 300, h = 44, pad = 3;
-      const min = Math.min(...values), max = Math.max(...values);
-      const span = (max - min) || 1;
-      const step = (w - pad * 2) / (values.length - 1);
-      const pts = values.map((v, i) =>
-        `${(pad + i * step).toFixed(1)},${(h - pad - ((v - min) / span) * (h - pad * 2)).toFixed(1)}`);
-      return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img" aria-label="近7日净流动性走势">
-        <polyline points="${pts.join(' ')}" fill="none" stroke="#5eb1ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-      </svg>`;
-    }
-
-    function renderHero(b) {
-      const hero = $('hero');
-      if (!b || !b.rating) return;
-      const pill = $('hero-pill');
-      pill.textContent = RATING_ZH[b.rating] || b.rating;
-      pill.className = 'hero-pill ' + b.rating;
-      $('hero-headline').textContent = b.headline || '';
-      const drivers = (b.rating_drivers || []).map(d => `<li>${d}</li>`).join('');
-      $('hero-drivers').innerHTML = drivers;
-      $('hero-drivers').style.display = drivers ? '' : 'none';
-      const spark = (b.net_liquidity && b.net_liquidity.spark_7d) || [];
-      const svg = sparklineSVG(spark);
-      $('hero-spark').innerHTML = svg ||
-        `<div class="dates">7日走势积累中（${b.history_days ?? spark.length}/7）——每日自动记录一次</div>`;
-      const L = (b.regime && b.regime.labels_zh && b.regime.labels_zh.states) || {};
-      const flagsZh = (b.regime && b.regime.labels_zh && b.regime.labels_zh.flags) || [];
-      $('hero-meta').textContent =
-        [L.balance_sheet, L.rates, L.funding].filter(Boolean).concat(flagsZh).join(' · ') +
-        ` · 数据日 ${b.as_of || '—'}` + (svg ? ' · 走势为净流动性（万亿$）' : '');
-      hero.hidden = false;
-    }
-
-    async function loadHero() {
-      if (IS_SERVER) return;  // server = operator view; hero is a Pages feature
-      try {
-        const r = await fetch('api/brief.json', { cache: 'no-store' });
-        if (!r.ok) return;
-        renderHero(await r.json());
-      } catch (e) { /* hero stays hidden */ }
-    }
-
-    function renderRegime(reg) {
-      const el = $('regime');
-      if (!reg || !reg.states) { el.innerHTML = ''; return; }
-      const S = {
-        balance_sheet: {
-          qt_active: ['QT 缩表进行中', 'bad'],
-          qe_active: ['扩表中（近30日）', 'ok'],
-          stable: ['资产负债表平稳', 'flat'],
-        },
-        rates: {
-          hiking: ['加息周期', 'bad'],
-          cutting: ['降息周期', 'ok'],
-          on_hold: ['利率按兵不动', 'flat'],
-        },
-        funding: {
-          stress: ['隔夜资金紧张', 'bad'],
-          easy: ['资金面宽松', 'ok'],
-          neutral: ['资金面中性', 'flat'],
-        },
+    function baseAxis(dates) {
+      return {
+        type: 'category',
+        data: dates.map(shortDate),
+        boundaryGap: true,
+        axisLine: { lineStyle: { color: cssVar('--border') } },
+        axisTick: { show: false },
+        axisLabel: { color: cssVar('--text-dim'), fontSize: 11, margin: 10 }
       };
-      const F = {
-        rrp_near_zero: ['RRP 停车场近空', 'warn'],
-        credit_tightening: ['信用利差收紧', 'bad'],
-        vol_elevated: ['波动率升高', 'bad'],
-        h8_loans_contracting: ['银行信贷收缩', 'bad'],
-        debt_ceiling_watch: ['债务上限观察', 'warn'],
-      };
-      const tags = [];
-      for (const [group, states] of Object.entries(S)) {
-        const v = reg.states[group];
-        if (states[v]) tags.push(`<span class="rtag ${states[v][1]}">${states[v][0]}</span>`);
-      }
-      for (const f of reg.flags || []) {
-        if (F[f]) tags.push(`<span class="rtag ${F[f][1]}">${F[f][0]}</span>`);
-      }
-      el.innerHTML = tags.join('');
     }
 
-    function render(snap) {
-      const a = snap.layers?.a || {};
-      const bc = snap.layers?.bc || {};
-      const h8 = snap.layers?.h8 || {};
-      const finra = snap.layers?.finra || {};
-      const ici = snap.layers?.ici || {};
-      const bond = snap.layers?.bond || {};
-      const s = snap.summary || {};
+    function baseTooltip() {
+      return {
+        trigger: 'axis',
+        backgroundColor: cssVar('--tooltip-bg'),
+        borderColor: cssVar('--border-strong'),
+        borderWidth: 1,
+        textStyle: { color: cssVar('--text'), fontSize: 12 },
+        axisPointer: { type: 'cross', lineStyle: { color: cssVar('--text-dim'), type: 'dashed' } }
+      };
+    }
 
-      const pullA = a.updated_utc || '—';
-      const pullBC = bc.updated_utc || '—';
-      const gen = snap.generated_utc || '—';
+    function populateSummary(snap, brief) {
+      const s = (snap && snap.summary) || {};
+      const a = (snap && snap.layers && snap.layers.a) || {};
+      const bc = (snap && snap.layers && snap.layers.bc) || {};
+      const finra = (snap && snap.layers && snap.layers.finra) || {};
+      const ici = (snap && snap.layers && snap.layers.ici) || {};
+      const lastRow = SERIES_ROWS.length ? SERIES_ROWS[SERIES_ROWS.length - 1] : {};
 
-      $('hdr').textContent = `页面生成 ${gen}  ·  日频拉取 A:${pullA} / B-C:${pullBC}`;
-      $('pull-note').textContent = `拉取日 = 脚本写入 JSON 的时间。数据日 = 指标在源站所属的交易日/周。两者不同是正常的。`;
+      const rating = (brief && brief.rating) || 'yellow';
+      const [rText, rTone] = RATING_MAP[rating] || RATING_MAP.yellow;
+      setBadge($('hero-badge'), rText, rTone);
+      $('brand-dot').className = 'brand-dot ' + rTone;
 
-      renderRegime(snap.regime);
+      const d30Yi = s.delta_30d_T != null ? Math.round(s.delta_30d_T * 10000) : null;
+      const sofrBp = s.sofr_minus_iorb_bp ?? lastRow.sofr_iorb;
+      const hy = s.hy_oas ?? lastRow.hy;
+      const vix = s.vix ?? lastRow.vix;
+      const srfCum = s.srf_5d_cum_B != null ? s.srf_5d_cum_B : SERIES_ROWS.slice(-5).reduce((acc, r) => acc + (r.srf_B || 0), 0);
 
-      // three answers
-      const d30 = s.delta_30d_T;
-      const [wTxt, wCls] = toneWord('water', d30);
-      const [pTxt, pCls] = toneWord('price', s.sofr_minus_iorb_bp);
-      const [rTxt, rCls] = toneWord('risk', { hy: s.hy_oas, vix: s.vix });
+      const parts = [];
+      if (d30Yi != null) parts.push(d30Yi < -200 ? `总水库近月净抽水 ${Math.abs(d30Yi)} 亿$` : (d30Yi > 200 ? `总水库近月净放水 ${d30Yi} 亿$` : '总水库水位平稳'));
+      if (sofrBp != null) parts.push(sofrBp >= 15 ? `隔夜利差(${sofrBp > 0 ? '+' : ''}${fmt(sofrBp,0)}bp)触发抢钱警报` : (sofrBp >= 5 || srfCum >= 10 ? `银行隔夜借钱偏贵` : '隔夜借钱便宜'));
+      if (hy != null) parts.push(hy >= 4.5 ? `企业违约保费(${fmt(hy,2)}%)偏高` : `企业违约保费(${fmt(hy,2)}%)仍在安全区`);
+      if (vix != null && vix >= 20) parts.push(vix >= 25 ? `股市心率(${fmt(vix,1)})处于恐慌区` : `股市心率(${fmt(vix,1)})略偏快`);
+      $('hero-verdict').textContent = parts.length ? parts.join('，') + '。' : ((brief && brief.headline) || '已加载最新流动性快照。');
 
-      $('answers').innerHTML = `
-        <div class="qcard">
-          <div class="q">① 银行体系的水 · 多还是少？</div>
-          <div class="a ${wCls}">${wTxt}</div>
-          <div class="why">净流动性约 <b>${n(s.net_liquidity_T, 3)} 万亿$</b>，近 30 日变化 <b>${n(d30, 3)}</b> 万亿。<br/>
-          准备金约 <b>${n(s.wresbal_T, 3)}</b> 万亿；RRP 停车场约 <b>${n(s.rrp_T, 3)}</b> 万亿。</div>
-          <div class="dates">数据日（净流动性对齐）≈ ${a.as_of || '—'} · 拉取 ${pullA}</div>
-        </div>
-        <div class="qcard">
-          <div class="q">② 隔夜借钱 · 贵不贵？</div>
-          <div class="a ${pCls}">${pTxt}</div>
-          <div class="why">SOFR − IORB = <b>${n(s.sofr_minus_iorb_bp, 1)} 基点</b>。<br/>
-          负或接近 0 ≈ 市场价不比准备金利息贵；明显为正且走阔才像「抢钱」。</div>
-          <div class="dates">数据日 ${a.funding_as_of || a.as_of || '—'} · 拉取 ${pullA}</div>
-        </div>
-        <div class="qcard">
-          <div class="q">③ 风险管道 · 吵不吵？</div>
-          <div class="a ${rCls}">${rTxt}</div>
-          <div class="why">垃圾债利差 HY ≈ <b>${n(s.hy_oas, 2)}%</b>；恐慌温度 VIX ≈ <b>${n(s.vix, 2)}</b>。<br/>
-          日元 USD/JPY ≈ <b>${n(s.usdjpy, 2)}</b>（急跌=日元变强，套息压力代理）。</div>
-          <div class="dates">HY/VIX 数据日 ${seriesAsOf(bc,'VIXCLS')} · 日元 ${seriesAsOf(bc,'DEXJPUS')} · 拉取 ${pullBC}</div>
-        </div>`;
+      const latestDate = lastRow.d || a.as_of || (brief && brief.as_of) || '—';
+      $('asof-txt').textContent = `最新数据截至 ${latestDate} · 页面更新 ${(snap && snap.generated_utc) || '—'}`;
 
-      // main table
-      const rows = [
-        ['净流动性（市场合成）', `${n(s.net_liquidity_T, 3)} 万亿$`, a.as_of, 'Fed资产 − 财政部账户 − 逆回购停车场'],
-        ['近30日净流动性变化', `${n(d30, 3)} 万亿$`, a.as_of, '正≈近月偏加水，负≈偏抽水'],
-        ['银行准备金 WRESBAL', `${n(s.wresbal_T, 3)} 万亿$`, a.wresbal_as_of || a.as_of, '更贴近「银行账上有多少水」'],
-        ['RRP 逆回购', `${n(s.rrp_T, 3)} 万亿$`, a.as_of, '闲钱停 Fed 的量；接近 0=停车场空了'],
-        ['SOFR − IORB', `${n(s.sofr_minus_iorb_bp, 1)} bp`, a.funding_as_of || '—', '隔夜贵不贵（价格层）'],
-        ['H.8 银行贷款总额', `${n(s.h8_loans_T, 2)} 万亿$`, (h8.series?.TLAACBW027SBOG?.as_of) || '—', `银行有没有把水传出去；4周变化 ${n(s.h8_loans_chg_4w_B, 0)} 十亿$`],
-        ['回购代理 PKW/SPY (60日)', `${n(s.buyback_ratio_chg_60d_pct, 1)}%`, (snap.layers?.buybacks?.daily_proxy?.as_of) || '—', `回购股相对大盘；200日线上方: ${s.buyback_above_200d_ma == null ? '—' : (s.buyback_above_200d_ma ? '是' : '否')}`],
-        ['板块宽度 >50日线', `${n(s.breadth_pct_above_50d, 0)}%`, (snap.layers?.breadth?.as_of) || '—', '低于30%=普跌；指数强+宽度弱=少数股撑指数'],
-        ['金融CP−国库券利差', `${n(s.fin_cp_spread_bp, 0)} bp`, (snap.layers?.bc?.funding?.fin_cp_bill_bp?.as_of) || '—', 'TED 继任者；走阔=银行短期融资变贵'],
-        ['HY 信用利差', `${n(s.hy_oas, 2)}%`, seriesAsOf(bc,'BAMLH0A0HYM2'), '借给差公司的「保险费」；走阔=更怕风险'],
-        ['IG 信用利差', `${n(s.ig_oas, 2)}%`, seriesAsOf(bc,'BAMLC0A0CM'), '借给好公司的「保险费」；走阔=系统性信用风险'],
-        ['杠杆ETF总规模', `$${n(s.lev_etf_total_aum_B, 1)}B`, (snap.layers?.lev_etf?.updated_utc)?.slice(0,10) || '—', '散户/交易型资金的杠杆押注量；急剧缩水=情绪退潮'],
-        ['VIX', n(s.vix, 2), seriesAsOf(bc,'VIXCLS'), '美股预期波动；升高=更容易机械减仓'],
-        ['USD/JPY', n(s.usdjpy, 2), seriesAsOf(bc,'DEXJPUS'), '套息粗信号；源站常滞后数日'],
-        ['美债 10Y−2Y', `${n(s.t10y2y, 2)}%`, seriesAsOf(bc,'T10Y2Y'), '曲线背景，不单独当买卖信号'],
-      ];
-      $('main-body').innerHTML = rows.map(r => `
-        <tr>
-          <td>${r[0]}</td>
-          <td class="num">${r[1]}</td>
-          <td class="num">${r[2] || '—'}</td>
-          <td>${r[3]}</td>
-        </tr>`).join('');
+      // Card 1 & Pipe 1: Water
+      const wTone = d30Yi != null && d30Yi < -200 ? 'amber' : 'green';
+      const wWord = d30Yi != null && d30Yi < -200 ? '偏抽水' : (d30Yi != null && d30Yi > 200 ? '偏放水' : '水位平稳');
+      setDot($('p1-dot'), wTone);
+      setBadge($('c1-badge'), wWord, wTone);
+      $('p1-val').textContent = `${fmt(s.net_liquidity_T, 2)} 万亿$ · ${wWord}`;
+      $('p1-sub').textContent = d30Yi != null ? `近30天 ${d30Yi >= 0 ? '+' : ''}${d30Yi} 亿$` : '—';
+      $('c1-big').textContent = `${fmt(s.net_liquidity_T, 2)} 万亿$`;
+      const tgaYi = a.tga_T != null ? Math.round(a.tga_T * 10000) : (lastRow.tga_B != null ? Math.round(lastRow.tga_B * 10) : null);
+      $('c1-sub').textContent = `近30天 ${d30Yi != null ? (d30Yi >= 0 ? '+' : '') + d30Yi + ' 亿$' : '—'} · 政府水库(TGA) ${tgaYi != null ? tgaYi + ' 亿$' : '—'} · 备用池(RRP) ${fmt(s.rrp_T, 2)} 万亿$`;
+      $('c1-analogy').textContent = tgaYi != null && tgaYi >= 8000
+        ? `比喻：政府大水库锁住了约 ${tgaYi} 亿$现金未花出，逆回购备用池几乎见底，源头活水略偏紧。`
+        : `比喻：把央行总放水扣掉政府锁住的钱和闲钱停车场，剩下的才是银行体系真正能周转的活水。`;
+      $('c1-date').textContent = `数据日：${a.as_of || latestDate}`;
 
-      // slow
-      const comb = ici?.latest_week?.combined_mf_and_etf || {};
-      const mf = ici?.latest_week?.mutual_fund_only || {};
-      $('slow-body').innerHTML = `
-        <tr>
-          <td>FINRA 全市场融资余额</td>
-          <td class="num">${n(finra.margin_debt_t, 3)} 万亿$</td>
-          <td>${finra.as_of_month || '—'}（月频，常滞后）</td>
-          <td>全美借钱炒股规模；不是你的账户</td>
-        </tr>
-        <tr>
-          <td>ICI 基金+ETF 股票流（周）</td>
-          <td class="num">${comb.equity_mn != null ? comb.equity_mn + ' 百万$' : '—'}</td>
-          <td>周截至 ${comb.date || '—'}</td>
-          <td>优先看 combined，不要只看共同基金</td>
-        </tr>
-        <tr>
-          <td>科技债相关 SEC 文件数</td>
-          <td class="num">${bond.count_in_window ?? '—'}（窗口内）</td>
-          <td>最新文件日 ${(bond.recent && bond.recent[0] && bond.recent[0].filing_date) || '—'}</td>
-          <td>有文件≠已确认大额发行金额</td>
-        </tr>`;
+      // Card 2 & Pipe 2: Price & SRF
+      const pTone = (sofrBp != null && sofrBp >= 15) ? 'red' : ((sofrBp != null && sofrBp >= 5) || srfCum >= 10 ? 'amber' : 'green');
+      const pWord = pTone === 'red' ? '抢钱警报' : (pTone === 'amber' ? '水管偏紧' : '借钱不贵');
+      setDot($('p2-dot'), pTone);
+      setBadge($('c2-badge'), pWord, pTone);
+      const bpStr = sofrBp != null ? `${sofrBp > 0 ? '+' : ''}${fmt(sofrBp, 0)} bp` : '—';
+      $('p2-val').textContent = `利差 ${bpStr} · ${pWord}`;
+      $('p2-sub').textContent = srfCum > 0.5 ? `近5日央行急诊累计 ${fmt(srfCum, 1)} 十亿$` : '近5日央行急诊接近 0';
+      $('c2-big').textContent = bpStr;
+      const seBp = s.sofr_minus_effr_bp ?? lastRow.sofr_effr;
+      $('c2-sub').textContent = seBp != null
+        ? `押债(SOFR)比刷脸(EFFR) ${seBp >= 0 ? '贵出 +' + fmt(seBp, 0) : '便宜 ' + fmt(seBp, 0)} bp · 最新急诊 ${fmt(s.srf_latest_B ?? lastRow.srf_B, 1)} 十亿$`
+        : `SOFR 对比准备金利率 IORB · 最新央行急诊 ${fmt(s.srf_latest_B ?? lastRow.srf_B, 1)} 十亿$`;
+      $('c2-analogy').textContent = srfCum > 5
+        ? `比喻：当铺押国债借钱利息偏贵，逼得商业银行近期去央行窗口挂急诊（近5个操作日合计 ${fmt(srfCum, 1)} 十亿$）。`
+        : `比喻：只要利差在 0 附近且底下没有红柱子，说明银行之间现金充裕、没人去央行挂急诊。`;
+      $('c2-date').textContent = `数据日：${a.srf_as_of || a.funding_as_of || latestDate}`;
 
-      // holdings collapsed optional (element is removed entirely in static mode)
-      const holdEl = $('holdings');
-      const h = snap.layers?.holdings;
-      if (holdEl && h && Array.isArray(h.holdings) && h.holdings.length) {
-        let html = `<div class="dates">快照拉取：${h.updated_utc || '—'}（持仓列表以券商为准，会变）</div>
-          <table><thead><tr><th>代码</th><th>价</th><th>平台资金净额</th><th>资金时间戳</th><th>P/C</th></tr></thead><tbody>`;
-        for (const row of h.holdings) {
-          const q = row.quote || {};
-          const last = q.extended_last ?? q.last_regular;
-          const cap = row.capital || {};
-          const net = (cap.net || {}).total;
-          const pc = (row.option_volume || {}).put_call_ratio;
-          html += `<tr>
-            <td>${row.symbol || ''}</td>
-            <td class="num">${last != null ? Number(last).toFixed(2) : '—'}</td>
-            <td class="num">${net != null ? Math.round(net).toLocaleString() : '—'}</td>
-            <td class="num">${cap.timestamp || '—'}</td>
-            <td class="num">${pc != null ? Number(pc).toFixed(2) : '—'}</td>
-          </tr>`;
+      // Card 3 & Pipe 3: Credit & MOVE
+      const moveVal = s.move ?? lastRow.move;
+      const cTone = (hy != null && hy >= 4.5) ? 'red' : ((hy != null && hy >= 4.0) || (moveVal != null && moveVal >= 115) ? 'amber' : 'green');
+      const cWord = cTone === 'red' ? '信贷收紧' : (cTone === 'amber' ? '利差抬头' : '安全平稳');
+      setDot($('p3-dot'), cTone);
+      setBadge($('c3-badge'), cWord, cTone);
+      $('p3-val').textContent = `保费 ${fmt(hy, 2)}% · ${cWord}`;
+      $('p3-sub').textContent = moveVal != null ? `债市心跳 MOVE ${fmt(moveVal, 1)}` : '4.5% 以上才算高危';
+      $('c3-big').textContent = `${fmt(hy, 2)}%`;
+      $('c3-sub').textContent = `烂公司违约保费(HY) · 好公司保费(IG) ${fmt(s.ig_oas, 2)}% · 债市心跳(MOVE) ${fmt(moveVal, 1)}`;
+      $('c3-analogy').textContent = (hy != null && hy < 4.2)
+        ? `比喻：给差公司债券买“违约保险”依然不贵，说明就算银行间短期缺零钱，也还没传导成实体企业倒闭潮。`
+        : `比喻：违约保费明显抬头，市场开始担心高负债公司借新还旧的压力。`;
+      const hyDate = (bc.series && bc.series.BAMLH0A0HYM2 && bc.series.BAMLH0A0HYM2.as_of) || latestDate;
+      $('c3-date').textContent = `数据日：${hyDate}`;
+
+      // Card 4 & Pipe 4: Market VIX & JPY
+      const jpyVal = lastRow.jpy ?? s.usdjpy;
+      const mTone = (vix != null && vix >= 25) ? 'red' : ((vix != null && vix >= 20) ? 'amber' : 'green');
+      const mWord = mTone === 'red' ? '恐慌偏高' : (mTone === 'amber' ? '心率偏快' : '心率平稳');
+      setDot($('p4-dot'), mTone);
+      setBadge($('c4-badge'), mWord, mTone);
+      $('p4-val').textContent = `VIX ${fmt(vix, 1)} · ${mWord}`;
+      $('p4-sub').textContent = jpyVal != null ? `美元兑日元 ${fmt(jpyVal, 1)}` : '—';
+      $('c4-big').textContent = `VIX ${fmt(vix, 1)}`;
+      $('c4-sub').textContent = `股市恐慌心率 · 美元兑日元 ${fmt(jpyVal, 1)} · 美债 10Y-2Y ${fmt(s.t10y2y, 2)}%`;
+      $('c4-analogy').textContent = (vix != null && vix >= 20)
+        ? `比喻：股市心率高于 20 警戒线，盘面容易急涨急跌；只要日元汇率没暴跌跳水，跨国套息资金就没大规模撤退。`
+        : `比喻：股市心率低于 20 处于平静区，日元汇率平稳，外资杠杆没有异常抽水。`;
+      const vixDate = (bc.series && bc.series.VIXCLS && bc.series.VIXCLS.as_of) || latestDate;
+      $('c4-date').textContent = `数据日：${vixDate}`;
+
+      // Watch bar items
+      const drivers = (brief && Array.isArray(brief.rating_drivers) && brief.rating_drivers.length)
+        ? brief.rating_drivers.slice()
+        : [];
+      if (srfCum > 5) drivers.push(`纽约联储急诊窗口近5日累计借出 $${fmt(srfCum, 1)}B，留意税期与月底是否继续放量`);
+      if (!drivers.length) drivers.push('四站核心指标均在舒适区间，暂无异常流动性警报');
+      $('watch-items').innerHTML = drivers.map(d => `<span>• ${d}</span>`).join('');
+
+      // Slow variables drawer
+      const br = s.breadth_pct_above_50d;
+      $('s-breadth').textContent = br != null ? `${fmt(br, 1)}%` : '—';
+      if (br != null) {
+        $('s-breadth-bar').style.width = `${Math.max(4, Math.min(100, br))}%`;
+        $('s-breadth-bar').style.background = br < 35 ? 'var(--red)' : (br < 55 ? 'var(--amber)' : 'var(--green)');
+      }
+
+      $('s-margin').textContent = s.margin_debt_T != null ? `${fmt(s.margin_debt_T, 3)} 万亿$` : '—';
+      $('s-margin-desc').textContent = `月更（截至 ${finra.as_of_month || '—'}）：全美融资炒股总余额，高位掉头时警惕去杠杆。`;
+
+      $('s-lev').textContent = s.lev_etf_total_aum_B != null ? `${fmt(s.lev_etf_total_aum_B, 1)} 十亿$` : '—';
+
+      const iciWk = ici.latest_week && ici.latest_week.combined_mf_and_etf;
+      const iciB = s.ici_combined_equity_weekly_mn != null ? (s.ici_combined_equity_weekly_mn / 1000.0) : null;
+      $('s-flow').textContent = iciB != null ? `${iciB >= 0 ? '+' : ''}${fmt(iciB, 1)} 十亿$/周` : `${s.bond_hits_180d ?? '—'} 份发债文件`;
+      $('s-flow-desc').textContent = `股票基金+ETF 周净流向（截至 ${(iciWk && iciWk.date) || '—'}）· 近半年科技大厂发债文件 ${s.bond_hits_180d ?? '—'} 份。`;
+
+      // Optional local holdings (server mode only)
+      const h = snap && snap.layers && snap.layers.holdings;
+      if (IS_SERVER && h && Array.isArray(h.holdings) && h.holdings.length) {
+        $('holdings-drawer').style.display = '';
+        let tbl = `<table class="mini-table"><thead><tr><th>代码</th><th>最新价</th><th>平台资金净额</th><th>资金时间</th><th>期权 P/C</th></tr></thead><tbody>`;
+        for (const r of h.holdings) {
+          const q = r.quote || {};
+          const px = q.extended_last ?? q.last_regular;
+          const net = ((r.capital || {}).net || {}).total;
+          const pc = (r.option_volume || {}).put_call_ratio;
+          tbl += `<tr><td><b>${r.symbol || ''}</b></td><td>${px != null ? fmt(px, 2) : '—'}</td><td>${net != null ? Math.round(net).toLocaleString() : '—'}</td><td>${(r.capital || {}).timestamp || '—'}</td><td>${pc != null ? fmt(pc, 2) : '—'}</td></tr>`;
         }
-        html += `</tbody></table>
-          <div class="foot">平台资金流 ≠ 交易所官方；盘口休市常为空。持仓变化请以 Longbridge 为准。</div>`;
-        holdEl.innerHTML = html;
-      } else if (holdEl) {
-        holdEl.textContent = '暂无持仓快照（或不在关注范围）。需要时再跑 holdings_liquidity_snapshot.py';
+        tbl += `</tbody></table>`;
+        $('holdings-box').innerHTML = tbl;
       }
-
-      // charts
-      const charts = [
-        ['charts/net_liquidity.png', '净流动性走势'],
-        ['charts/components.png', 'WALCL / TGA / RRP 分量'],
-        ['charts/funding_sofr_iorb.png', '隔夜利率 vs 准备金利率'],
-        ['charts/bc_panel.png', '信用 / VIX / 日元等'],
-        ['charts/funding_stress.png', 'CP 利差 / 外国官方逆回购'],
-        ['charts/h8_panel.png', 'H.8 银行信贷'],
-        ['charts/buybacks.png', '回购代理 PKW/SPY + 季度回购'],
-        ['charts/breadth.png', '板块宽度 / SPY 均线'],
-      ];
-      const t = Date.now();
-      $('charts').innerHTML = charts.map(([src, cap]) =>
-        `<figure><img src="${src}?t=${t}" alt="${cap}" onerror="this.closest('figure').style.display='none'"/><figcaption>${cap}</figcaption></figure>`
-      ).join('');
     }
 
-    async function pull(bucket) {
-      $('hdr').textContent = `正在拉 ${bucket} 数据（可能 1–3 分钟）…`;
+    function renderCharts() {
+      const rows = sliceRows(currentDays);
+      if (!rows.length || !window.echarts) return;
+      const dates = rows.map(r => r.d);
+      const gridLine = cssVar('--grid-line');
+      const textDim = cssVar('--text-dim');
+
+      charts.water.setOption({
+        tooltip: {
+          ...baseTooltip(),
+          formatter: (params) => {
+            const r = rows[params[0].dataIndex];
+            const dTxt = r.d30_B == null ? '—' : (r.d30_B >= 0 ? `+${r.d30_B} 十亿$ (放水)` : `${r.d30_B} 十亿$ (抽水)`);
+            return `<b>${r.d}</b><br/>可用净水位：<b>${r.net_T ?? '—'} 万亿$</b><br/>近30天进出：<b>${dTxt}</b>`;
+          }
+        },
+        legend: {
+          top: 0, right: 0, itemWidth: 12, itemHeight: 8,
+          textStyle: { color: textDim, fontSize: 11 },
+          data: ['可用净水位(万亿$)', '近30天进出水(十亿$)']
+        },
+        grid: { left: 48, right: 50, top: 32, bottom: 26 },
+        xAxis: baseAxis(dates),
+        yAxis: [
+          {
+            type: 'value',
+            min: (v) => Math.floor((v.min - 0.05) * 100) / 100,
+            max: (v) => Math.ceil((v.max + 0.04) * 100) / 100,
+            splitLine: { lineStyle: { color: gridLine } },
+            axisLabel: { color: textDim, fontSize: 11, formatter: '{value}T' }
+          },
+          {
+            type: 'value',
+            splitLine: { show: false },
+            axisLabel: { color: textDim, fontSize: 11, formatter: '{value}B' }
+          }
+        ],
+        series: [
+          {
+            name: '近30天进出水(十亿$)',
+            type: 'bar',
+            yAxisIndex: 1,
+            barMaxWidth: 8,
+            data: rows.map(r => r.d30_B == null ? null : ({
+              value: r.d30_B,
+              itemStyle: {
+                color: r.d30_B >= 0 ? 'rgba(16, 185, 129, 0.45)' : 'rgba(244, 63, 94, 0.48)',
+                borderRadius: r.d30_B >= 0 ? [3, 3, 0, 0] : [0, 0, 3, 3]
+              }
+            }))
+          },
+          {
+            name: '可用净水位(万亿$)',
+            type: 'line',
+            yAxisIndex: 0,
+            smooth: true,
+            showSymbol: false,
+            connectNulls: true,
+            lineStyle: { width: 2.8, color: '#38bdf8' },
+            areaStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: 'rgba(56, 189, 248, 0.25)' },
+                { offset: 1, color: 'rgba(56, 189, 248, 0.0)' }
+              ])
+            },
+            data: rows.map(r => r.net_T)
+          }
+        ]
+      }, true);
+
+      charts.price.setOption({
+        tooltip: {
+          ...baseTooltip(),
+          formatter: (params) => {
+            const r = rows[params[0].dataIndex];
+            let s = `<b>${r.d}</b><br/>隔夜利差 (SOFR-IORB)：<b>${r.sofr_iorb != null ? (r.sofr_iorb > 0 ? '+' : '') + r.sofr_iorb + ' bp' : '—'}</b><br/>`;
+            if (r.sofr_effr != null) {
+              s += `当铺vs刷脸 (SOFR-EFFR)：<b>${r.sofr_effr > 0 ? '+' : ''}${r.sofr_effr} bp</b><br/>`;
+            }
+            s += `去央行挂急诊 (SRF)：<b>${r.srf_B > 0 ? r.srf_B + ' 十亿$' : '0'}</b>`;
+            return s;
+          }
+        },
+        legend: {
+          top: 0, right: 0, itemWidth: 12, itemHeight: 8,
+          textStyle: { color: textDim, fontSize: 11 },
+          data: ['隔夜利差(bp)', '央行急诊借款(十亿$)']
+        },
+        grid: { left: 44, right: 48, top: 32, bottom: 26 },
+        xAxis: baseAxis(dates),
+        yAxis: [
+          {
+            type: 'value',
+            min: (v) => Math.min(-6, Math.floor(v.min - 2)),
+            max: (v) => Math.max(20, Math.ceil(v.max + 3)),
+            splitLine: { lineStyle: { color: gridLine } },
+            axisLabel: { color: textDim, fontSize: 11, formatter: '{value}bp' }
+          },
+          {
+            type: 'value',
+            min: 0,
+            max: (v) => Math.max(30, Math.ceil((v.max || 10) * 1.25)),
+            splitLine: { show: false },
+            axisLabel: { color: textDim, fontSize: 11, formatter: '${value}B' }
+          }
+        ],
+        series: [
+          {
+            name: '央行急诊借款(十亿$)',
+            type: 'bar',
+            yAxisIndex: 1,
+            barMaxWidth: 10,
+            itemStyle: { color: '#f43f5e', borderRadius: [3, 3, 0, 0] },
+            data: rows.map(r => r.srf_B)
+          },
+          {
+            name: '隔夜利差(bp)',
+            type: 'line',
+            yAxisIndex: 0,
+            smooth: true,
+            showSymbol: false,
+            connectNulls: true,
+            lineStyle: { width: 2.6, color: '#f59e0b' },
+            markArea: {
+              silent: true,
+              data: [[{ yAxis: -15, itemStyle: { color: 'rgba(16, 185, 129, 0.07)' } }, { yAxis: 0 }]]
+            },
+            markLine: {
+              silent: true,
+              symbol: 'none',
+              data: [
+                {
+                  yAxis: 15,
+                  lineStyle: { color: '#f43f5e', type: 'dashed', width: 1.5 },
+                  label: { formatter: '抢钱警报线 +15bp', color: '#f43f5e', fontSize: 10, position: 'insideEndTop' }
+                },
+                {
+                  yAxis: 0,
+                  lineStyle: { color: '#10b981', type: 'dotted', width: 1 },
+                  label: { formatter: '0bp 便宜线', color: '#10b981', fontSize: 10, position: 'insideStartBottom' }
+                }
+              ]
+            },
+            data: rows.map(r => r.sofr_iorb)
+          }
+        ]
+      }, true);
+
+      charts.credit.setOption({
+        tooltip: {
+          ...baseTooltip(),
+          formatter: (params) => {
+            const r = rows[params[0].dataIndex];
+            return `<b>${r.d}</b><br/>烂公司违约保费 (HY)：<b>${r.hy != null ? r.hy + '%' : '—'}</b>（4.5%以上高危）<br/>债市心跳 (MOVE)：<b>${r.move != null ? r.move : '—'}</b>`;
+          }
+        },
+        legend: {
+          top: 0, right: 0, itemWidth: 12, itemHeight: 8,
+          textStyle: { color: textDim, fontSize: 11 },
+          data: ['违约保费 HY(%)', '债市心跳 MOVE']
+        },
+        grid: { left: 44, right: 44, top: 32, bottom: 26 },
+        xAxis: baseAxis(dates),
+        yAxis: [
+          {
+            type: 'value',
+            min: (v) => Math.min(2.3, Math.floor((v.min - 0.2) * 10) / 10),
+            max: (v) => Math.max(4.8, Math.ceil((v.max + 0.3) * 10) / 10),
+            splitLine: { lineStyle: { color: gridLine } },
+            axisLabel: { color: textDim, fontSize: 11, formatter: '{value}%' }
+          },
+          {
+            type: 'value',
+            min: (v) => Math.max(50, Math.floor((v.min || 70) - 15)),
+            max: (v) => Math.max(130, Math.ceil((v.max || 110) + 15)),
+            splitLine: { show: false },
+            axisLabel: { color: textDim, fontSize: 11 }
+          }
+        ],
+        series: [
+          {
+            name: '违约保费 HY(%)',
+            type: 'line',
+            yAxisIndex: 0,
+            smooth: true,
+            showSymbol: false,
+            connectNulls: true,
+            lineStyle: { width: 2.8, color: '#a78bfa' },
+            areaStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: 'rgba(167, 139, 250, 0.22)' },
+                { offset: 1, color: 'rgba(167, 139, 250, 0.0)' }
+              ])
+            },
+            markLine: {
+              silent: true,
+              symbol: 'none',
+              data: [{
+                yAxis: 4.5,
+                lineStyle: { color: '#f43f5e', type: 'dashed', width: 1.5 },
+                label: { formatter: '信贷爆雷红线 4.5%', color: '#f43f5e', fontSize: 10, position: 'insideEndTop' }
+              }]
+            },
+            data: rows.map(r => r.hy)
+          },
+          {
+            name: '债市心跳 MOVE',
+            type: 'line',
+            yAxisIndex: 1,
+            smooth: true,
+            showSymbol: false,
+            connectNulls: true,
+            lineStyle: { width: 1.8, type: 'dashed', color: '#38bdf8' },
+            data: rows.map(r => r.move)
+          }
+        ]
+      }, true);
+
+      charts.market.setOption({
+        tooltip: {
+          ...baseTooltip(),
+          formatter: (params) => {
+            const r = rows[params[0].dataIndex];
+            return `<b>${r.d}</b><br/>股市恐慌心率 (VIX)：<b>${r.vix ?? '—'}</b>（20警戒 / 25恐慌）<br/>美元兑日元：<b>${r.jpy ?? '—'}</b>`;
+          }
+        },
+        legend: {
+          top: 0, right: 0, itemWidth: 12, itemHeight: 8,
+          textStyle: { color: textDim, fontSize: 11 },
+          data: ['恐慌心率 VIX', '美元/日元']
+        },
+        grid: { left: 40, right: 46, top: 32, bottom: 26 },
+        xAxis: baseAxis(dates),
+        yAxis: [
+          {
+            type: 'value',
+            min: 11,
+            max: (v) => Math.max(30, Math.ceil((v.max || 28) + 3)),
+            splitLine: { lineStyle: { color: gridLine } },
+            axisLabel: { color: textDim, fontSize: 11 }
+          },
+          {
+            type: 'value',
+            min: (v) => Math.floor((v.min || 140) - 3),
+            max: (v) => Math.ceil((v.max || 162) + 3),
+            splitLine: { show: false },
+            axisLabel: { color: textDim, fontSize: 11 }
+          }
+        ],
+        series: [
+          {
+            name: '恐慌心率 VIX',
+            type: 'line',
+            yAxisIndex: 0,
+            smooth: true,
+            showSymbol: false,
+            connectNulls: true,
+            lineStyle: { width: 2.7, color: '#f43f5e' },
+            areaStyle: {
+              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                { offset: 0, color: 'rgba(244, 63, 94, 0.22)' },
+                { offset: 1, color: 'rgba(244, 63, 94, 0.0)' }
+              ])
+            },
+            markLine: {
+              silent: true,
+              symbol: 'none',
+              data: [
+                {
+                  yAxis: 25,
+                  lineStyle: { color: '#f43f5e', type: 'dashed', width: 1.4 },
+                  label: { formatter: '恐慌抛售线 25', color: '#f43f5e', fontSize: 10, position: 'insideEndTop' }
+                },
+                {
+                  yAxis: 20,
+                  lineStyle: { color: '#f59e0b', type: 'dotted', width: 1.2 },
+                  label: { formatter: '警戒线 20', color: '#f59e0b', fontSize: 10, position: 'insideStartTop' }
+                }
+              ]
+            },
+            data: rows.map(r => r.vix)
+          },
+          {
+            name: '美元/日元',
+            type: 'line',
+            yAxisIndex: 1,
+            smooth: true,
+            showSymbol: false,
+            connectNulls: true,
+            lineStyle: { width: 2.0, color: '#38bdf8' },
+            data: rows.map(r => r.jpy)
+          }
+        ]
+      }, true);
+    }
+
+    async function loadAll() {
       try {
-        const r = await fetch('/api/refresh?bucket=' + encodeURIComponent(bucket), { method: 'POST' });
-        const j = await r.json();
-        if (!r.ok || j.exit_code) throw new Error(j.stderr_tail || j.error || ('exit ' + j.exit_code));
-        await load();
-      } catch (e) {
-        $('hdr').innerHTML = `<span class="err">拉取失败：${e}</span>`;
+        const snapUrl = IS_SERVER ? '/api/snapshot' : './snapshot.json';
+        const briefUrl = IS_SERVER ? '/api/brief' : './api/brief.json';
+        const seriesUrl = IS_SERVER ? '/api/series' : './api/series.json';
+
+        const [snapRes, briefRes, seriesRes] = await Promise.all([
+          fetch(snapUrl, { cache: 'no-store' }),
+          fetch(briefUrl, { cache: 'no-store' }),
+          fetch(seriesUrl, { cache: 'no-store' })
+        ]);
+        if (!snapRes.ok) throw new Error('snapshot HTTP ' + snapRes.status);
+        const snap = await snapRes.json();
+        const brief = briefRes.ok ? await briefRes.json() : {};
+        const series = seriesRes.ok ? await seriesRes.json() : { rows: [] };
+        SERIES_ROWS = Array.isArray(series.rows) ? series.rows : [];
+
+        populateSummary(snap, brief);
+        renderCharts();
+      } catch (err) {
+        $('hero-verdict').innerHTML = `<span class="err-msg">数据加载失败：${err.message || err}</span>`;
       }
     }
 
-    boot();
+    async function pullDaily() {
+      const btn = $('pull-btn');
+      btn.textContent = '拉取中…';
+      btn.disabled = true;
+      try {
+        const r = await fetch('/api/refresh?bucket=daily', { method: 'POST' });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        await loadAll();
+      } catch (err) {
+        alert('拉取失败：' + (err.message || err));
+      } finally {
+        btn.textContent = '重新拉数据';
+        btn.disabled = false;
+      }
+    }
+
+    function jumpCard(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.add('flash');
+      setTimeout(() => el.classList.remove('flash'), 1100);
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      $('theme-btn').textContent = next === 'dark' ? '切换浅色' : '切换深色';
+      renderCharts();
+    }
+
+    $('range-seg').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-days]');
+      if (!btn) return;
+      document.querySelectorAll('#range-seg button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentDays = Number(btn.dataset.days);
+      renderCharts();
+    });
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      charts.water = echarts.init($('chart-water'));
+      charts.price = echarts.init($('chart-price'));
+      charts.credit = echarts.init($('chart-credit'));
+      charts.market = echarts.init($('chart-market'));
+      window.addEventListener('resize', () => Object.values(charts).forEach(c => c.resize()));
+
+      try {
+        const h = await fetch('/api/health', { cache: 'no-store' });
+        IS_SERVER = h.ok;
+      } catch (e) {
+        IS_SERVER = false;
+      }
+      if (IS_SERVER) {
+        $('pull-btn').style.display = '';
+        $('report-link').href = '/api/report';
+      }
+      await loadAll();
+    });
   </script>
 </body>
 </html>

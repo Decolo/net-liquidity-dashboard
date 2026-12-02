@@ -27,7 +27,8 @@ import voice
 
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
-HISTORY_PATH = ROOT / "data" / "brief_history.jsonl"
+DATA_DIR = ROOT / "data"
+HISTORY_PATH = DATA_DIR / "brief_history.jsonl"
 
 # Explicit allowlist — orphan cds_*.png charts (not CI-maintained) stay out.
 CHART_FILES = [
@@ -188,6 +189,111 @@ def build_brief(snap: dict, history: list) -> dict:
     }
 
 
+def _load_json_list(path: Path) -> list:
+    try:
+        if not path.exists():
+            return []
+        val = json.loads(path.read_text(encoding="utf-8"))
+        return val if isinstance(val, list) else []
+    except Exception:
+        return []
+
+
+def build_series(snap: dict, history: list) -> dict:
+    """Merge trailing 180-day A + B/C series with brief_history fallback for ECharts."""
+    a_rows = _load_json_list(DATA_DIR / "a_series_180d.json")
+    bc_rows = _load_json_list(DATA_DIR / "bc_series_180d.json")
+
+    a_map = {r["d"]: r for r in a_rows if isinstance(r, dict) and r.get("d")}
+    bc_map = {r["d"]: r for r in bc_rows if isinstance(r, dict) and r.get("d")}
+    h_map = {r["date"]: r for r in history if isinstance(r, dict) and r.get("date")}
+
+    dates = sorted(set(a_map.keys()) | set(bc_map.keys()) | set(h_map.keys()))[-180:]
+    s = snap.get("summary") or {}
+
+    last: dict[str, Optional[float]] = {
+        "net_T": None,
+        "d30_B": None,
+        "tga_B": None,
+        "sofr_iorb": None,
+        "sofr_effr": None,
+        "sofr": None,
+        "effr": None,
+        "hy": None,
+        "move": None,
+        "vix": None,
+        "jpy": None,
+    }
+    rows = []
+    for d in dates:
+        ar = a_map.get(d) or {}
+        br = bc_map.get(d) or {}
+        hr = h_map.get(d) or {}
+
+        if ar.get("net_T") is not None:
+            last["net_T"] = round(float(ar["net_T"]), 3)
+        elif hr.get("net_liquidity_T") is not None:
+            last["net_T"] = round(float(hr["net_liquidity_T"]), 3)
+
+        if ar.get("d30_B") is not None:
+            last["d30_B"] = round(float(ar["d30_B"]), 1)
+        elif hr.get("delta_30d_T") is not None:
+            last["d30_B"] = round(float(hr["delta_30d_T"]) * 1000.0, 1)
+
+        if ar.get("tga_B") is not None:
+            last["tga_B"] = round(float(ar["tga_B"]), 1)
+
+        if ar.get("sofr_iorb") is not None:
+            last["sofr_iorb"] = round(float(ar["sofr_iorb"]), 1)
+        elif hr.get("sofr_iorb_bp") is not None:
+            last["sofr_iorb"] = round(float(hr["sofr_iorb_bp"]), 1)
+
+        if ar.get("sofr_effr") is not None:
+            last["sofr_effr"] = round(float(ar["sofr_effr"]), 1)
+        if ar.get("sofr") is not None:
+            last["sofr"] = round(float(ar["sofr"]), 2)
+        if ar.get("effr") is not None:
+            last["effr"] = round(float(ar["effr"]), 2)
+
+        if br.get("hy") is not None:
+            last["hy"] = round(float(br["hy"]), 2)
+        elif hr.get("hy_oas") is not None:
+            last["hy"] = round(float(hr["hy_oas"]), 2)
+
+        if br.get("move") is not None:
+            last["move"] = round(float(br["move"]), 2)
+
+        if br.get("vix") is not None:
+            last["vix"] = round(float(br["vix"]), 2)
+        elif hr.get("vix") is not None:
+            last["vix"] = round(float(hr["vix"]), 2)
+
+        if br.get("jpy") is not None:
+            last["jpy"] = round(float(br["jpy"]), 2)
+
+        rows.append({
+            "d": d,
+            "net_T": last["net_T"],
+            "d30_B": last["d30_B"],
+            "tga_B": last["tga_B"],
+            "sofr_iorb": last["sofr_iorb"],
+            "sofr_effr": last["sofr_effr"],
+            "sofr": last["sofr"],
+            "effr": last["effr"],
+            "srf_B": round(float(ar.get("srf_B") or 0.0), 2),
+            "hy": last["hy"],
+            "move": last["move"],
+            "vix": last["vix"],
+            "jpy": last["jpy"] if last["jpy"] is not None else s.get("usdjpy"),
+        })
+
+    return sanitize({
+        "schema_version": 1,
+        "generated_utc": snap.get("generated_utc"),
+        "rows": rows,
+    }, ROOT)
+
+
 # ── Site writer ──────────────────────────────────────────────────────────
 
 def write_site(site_dir: Path = SITE) -> dict:
@@ -200,6 +306,7 @@ def write_site(site_dir: Path = SITE) -> dict:
     # sparkline and history_days count distinct dates only.
     history = upsert_history(load_history(), record)
     brief = build_brief(snap, history)
+    series = build_series(snap, history)
     append_history(record)
 
     site_dir.mkdir(parents=True, exist_ok=True)
@@ -211,6 +318,8 @@ def write_site(site_dir: Path = SITE) -> dict:
         json.dumps(snap, ensure_ascii=False, indent=1), encoding="utf-8")
     (site_dir / "api" / "brief.json").write_text(
         json.dumps(brief, ensure_ascii=False, indent=1), encoding="utf-8")
+    (site_dir / "api" / "series.json").write_text(
+        json.dumps(series, ensure_ascii=False), encoding="utf-8")
     (site_dir / "report.txt").write_text(build_report(), encoding="utf-8")
     for name in CHART_FILES:
         src = ROOT / "charts" / name

@@ -72,12 +72,13 @@ a retail-speculative positioning proxy used to gauge momentum-unwind progress.
 
 `python build_site.py` assembles a deployable static site into `site/`:
 
-- `site/index.html` — the 白话 dashboard (same file as `web/index.html`, dual-mode)
+- `site/index.html` — ECharts interactive trend dashboard (same file as `web/index.html`, dual-mode for GitHub Pages and local `server.py`)
 - `site/snapshot.json` — merged multi-layer snapshot (sanitized: no local paths, no holdings)
 - `site/api/brief.json` — **schema v1 contract**: rating 🟢🟡🔴, headline, rating drivers,
   regime labels (zh), vitals, 7-day sparkline series. Deterministic template output, no LLM.
   Consumed by the [us-liquidity-monitor](https://github.com/Decolo/us-liquidity-monitor)
   skill as its macro layer (`compute.py --mode part1`).
+- `site/api/series.json` — trailing 180-day aligned time series (Net Liquidity, 30d flow, SOFR spreads, NYFed SRF repo volume, HY OAS, MOVE, VIX, USD/JPY) powering the 4 ECharts trend panels.
 - `site/report.txt` — plain-text analysis skeleton
 
 The GitHub Actions workflow runs the full daily bucket (see `jobs.json`), builds the site,

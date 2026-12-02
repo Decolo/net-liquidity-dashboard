@@ -120,6 +120,14 @@
       "chg_20d": 0.1,
       "frequency": "monthly",
       "mom_chg_pp": -0.1
+    },
+    "MOVE": {
+      "name": "ICE BofA MOVE Index",
+      "layer": "B-rates-vol",
+      "as_of": "2026-12-02",
+      "value": 91.45,
+      "chg_5d": -7.39,
+      "chg_20d": -8.91
     }
   },
   "read_hints": {
