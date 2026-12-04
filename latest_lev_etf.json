@@ -1,107 +1,105 @@
 {
-  "updated_utc": "2026-12-03 21:17 UTC",
-  "data_as_of": "2026-11-05",
-  "stale_days": 20,
+  "updated_utc": "2026-12-04 10:53 UTC",
+  "data_as_of": "2026-12-04",
+  "stale_days": 0,
   "source": "Yahoo Finance (yfinance) — info.totalAssets",
   "layer": "B-leverage",
-  "total_aum_B": 86.91,
-  "semi_aum_B": 25.48,
+  "total_aum_B": 74.81,
+  "semi_aum_B": 19.08,
   "etf_count": 10,
   "etfs": [
     {
       "ticker": "SOXL",
       "name": "Direxion Daily Semiconductor Bu",
-      "aum_M": 18286.4,
+      "aum_M": 16772.7,
       "aum_source": "yahoo_totalAssets",
       "price": 47.62,
-      "nav_price": 42.09,
-      "as_of": "2026-12-03"
+      "nav_price": 47.63,
+      "as_of": "2026-12-04"
     },
     {
       "ticker": "SOXS",
       "name": "Direxion Daily Semiconductor Be",
-      "aum_M": 4952.6,
+      "aum_M": 820.7,
       "aum_source": "yahoo_totalAssets",
       "price": 38.84,
-      "nav_price": 44.72,
-      "as_of": "2026-12-03"
+      "nav_price": 38.84,
+      "as_of": "2026-12-04"
     },
     {
       "ticker": "USD",
       "name": "ProShares Ultra Semiconductors",
-      "aum_M": 2193.4,
+      "aum_M": 1447.8,
       "aum_source": "yahoo_totalAssets",
       "price": 47.22,
-      "nav_price": 45.27,
-      "as_of": "2026-12-03"
+      "nav_price": 47.21,
+      "as_of": "2026-12-04"
     },
     {
       "ticker": "SSG",
       "name": "ProShares UltraShort Semiconduc",
-      "aum_M": 43.7,
+      "aum_M": 35.8,
       "aum_source": "yahoo_totalAssets",
       "price": 28.62,
-      "nav_price": 29.86,
-      "as_of": "2026-12-03"
+      "nav_price": 28.59,
+      "as_of": "2026-12-04"
     },
     {
       "ticker": "SSO",
       "name": "ProShares Ultra S&P500",
-      "aum_M": 8451.8,
+      "aum_M": 6552.1,
       "aum_source": "yahoo_totalAssets",
-      "price": 63.91,
-      "nav_price": 63.84,
-      "as_of": "2026-12-03"
+      "price": 63.88,
+      "nav_price": 63.91,
+      "as_of": "2026-12-04"
     },
     {
       "ticker": "UPRO",
       "name": "ProShares UltraPro S&P 500",
-      "aum_M": 5194.8,
+      "aum_M": 4780.1,
       "aum_source": "yahoo_totalAssets",
-      "price": 127.81,
-      "nav_price": 127.55,
-      "as_of": "2026-12-03"
+      "price": 127.7,
+      "nav_price": 127.77,
+      "as_of": "2026-12-04"
     },
     {
       "ticker": "SPXU",
       "name": "ProShares UltraPro Short S&P500",
-      "aum_M": 428.2,
+      "aum_M": 304.6,
       "aum_source": "yahoo_totalAssets",
-      "price": 37.21,
-      "nav_price": 37.27,
-      "as_of": "2026-12-03"
+      "price": 37.22,
+      "nav_price": 37.21,
+      "as_of": "2026-12-04"
     },
     {
       "ticker": "QLD",
       "name": "ProShares Ultra QQQ",
-      "aum_M": 13255.7,
+      "aum_M": 11937.1,
       "aum_source": "yahoo_totalAssets",
-      "price": 76.47,
-      "nav_price": 75.1,
-      "as_of": "2026-12-03"
+      "price": 76.45,
+      "nav_price": 76.43,
+      "as_of": "2026-12-04"
     },
     {
       "ticker": "TQQQ",
       "name": "ProShares UltraPro QQQ",
-      "aum_M": 32062.3,
+      "aum_M": 30842.5,
       "aum_source": "yahoo_totalAssets",
       "price": 53.67,
-      "nav_price": 52.25,
-      "as_of": "2026-12-03"
+      "nav_price": 53.63,
+      "as_of": "2026-12-04"
     },
     {
       "ticker": "SQQQ",
       "name": "ProShares UltraPro Short QQQ",
-      "aum_M": 2040.1,
+      "aum_M": 1318.1,
       "aum_source": "yahoo_totalAssets",
       "price": 41.4,
-      "nav_price": 42.57,
-      "as_of": "2026-12-03"
+      "nav_price": 41.44,
+      "as_of": "2026-12-04"
     }
   ],
-  "heuristic_flags": [
-    "aum_stale_20d"
-  ],
+  "heuristic_flags": [],
   "read_hint": "Leveraged ETF AUM shrinking = retail/speculative money leaving. Rapid drawdown (>20% in 30d) signals forced deleveraging risk. stale_days > 0 means Yahoo's totalAssets has not refreshed — treat AUM as of data_as_of, not today. Flag 'aum_stale_Nd' fires at N>=2.",
   "disclaimer": "AUM from Yahoo Finance (yfinance) info.totalAssets, which refreshes with a lag of days. stale_days shows how old the figure is. Not a trading signal."
 }
