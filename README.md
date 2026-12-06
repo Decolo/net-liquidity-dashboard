@@ -78,7 +78,7 @@ a retail-speculative positioning proxy used to gauge momentum-unwind progress.
   regime labels (zh), vitals, 7-day sparkline series. Deterministic template output, no LLM.
   Consumed by the [us-liquidity-monitor](https://github.com/Decolo/us-liquidity-monitor)
   skill as its macro layer (`compute.py --mode part1`).
-- `site/api/series.json` — trailing 180-day aligned time series (Net Liquidity, 30d flow, SOFR spreads, NYFed SRF repo volume, HY OAS, MOVE, VIX, USD/JPY) powering the 4 ECharts trend panels.
+- `site/api/series.json` — trailing 180-day aligned time series (Net Liquidity, 30d flow, bank reserves `WRESBAL`, SOFR spreads incl. `SOFR−TGCR` dealer bridge fee, NYFed SRF repo volume, HY OAS, 10Y real rate `DFII10`, MOVE, VIX, USD/JPY) powering the 4 ECharts trend panels.
 - `site/report.txt` — plain-text analysis skeleton
 
 The GitHub Actions workflow runs the full daily bucket (see `jobs.json`), builds the site,

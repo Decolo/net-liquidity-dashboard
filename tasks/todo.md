@@ -107,3 +107,4 @@
 - 37 个单元测试全绿（含新增 `TestSeriesArtifact` 序列泄漏与构建产物断言，`api/brief.json` v1 契约完全向后兼容）
 - 静态构建产物 `site/` 经本地 HTTP + 真实浏览器实测：4 张 ECharts 画布与 95 天序列正常渲染，单位换算（万亿 → 亿，430 亿$ / TGA 9020 亿$）核验无误
 - 双模式兼容：GitHub Pages 静态模式与本地 `python server.py`（`:8765`）共享同一份 `web/index.html`
+- 第二轮方法论升级（同日）：补入 3 个盲点指标且零扩卡片——① `WRESBAL` 商业银行准备金 `2.80T` 缺水红线、② `SOFR − TGCR`（`TGCRRATE`）大行通道过路费 `+4/+6bp` 考核堵车线、③ `DFII10` 10年美债实际利率 `2.5%/3.0%` 估值重力线；同步沉淀至 `us-macro-liquidity-dashboard` skill 与线上看板。

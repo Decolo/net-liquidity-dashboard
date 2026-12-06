@@ -61,6 +61,7 @@ SERIES = {
     "DEXJPUS": {"name": "USD/JPY", "unit": "fx", "layer": "B-carry"},
     "DTWEXBGS": {"name": "Broad USD (DTWEXBGS)", "unit": "index", "layer": "B-dollar"},
     "T10Y2Y": {"name": "10Y-2Y curve", "unit": "pct", "layer": "B-curve"},
+    "DFII10": {"name": "10Y real interest rate (TIPS)", "unit": "pct", "layer": "B-real-rate"},
     "T10YIE": {"name": "10Y breakeven inflation", "unit": "pct", "layer": "D-inflation"},
     "CPILFESL": {"name": "Core CPI (ex food & energy)", "unit": "index", "layer": "D-inflation"},
     "DEXKOUS": {"name": "USD/KRW", "unit": "fx", "layer": "E-fx"},
@@ -358,17 +359,21 @@ def write_status(
     # Write trailing 180-day B/C series for interactive ECharts
     hy_s = data["BAMLH0A0HYM2"].dropna()
     ig_s = data["BAMLC0A0CM"].dropna()
+    real_s = data["DFII10"].dropna() if "DFII10" in data else pd.Series(dtype=float)
     vix_s = data["VIXCLS"].dropna()
     jpy_s = data["DEXJPUS"].dropna()
     mv_s = move.dropna() if move is not None else pd.Series(dtype=float)
 
     bc_idx = hy_s.index.union(vix_s.index).union(jpy_s.index)
+    if not real_s.empty:
+        bc_idx = bc_idx.union(real_s.index)
     if not mv_s.empty:
         bc_idx = bc_idx.union(mv_s.index)
     bc_idx = bc_idx.sort_values()[-180:]
 
     hy_re = hy_s.reindex(bc_idx).ffill()
     ig_re = ig_s.reindex(bc_idx).ffill()
+    real_re = real_s.reindex(bc_idx).ffill() if not real_s.empty else pd.Series(index=bc_idx, dtype=float)
     vix_re = vix_s.reindex(bc_idx).ffill()
     jpy_re = jpy_s.reindex(bc_idx).ffill()
     mv_re = mv_s.reindex(bc_idx).ffill() if not mv_s.empty else pd.Series(index=bc_idx, dtype=float)
@@ -379,6 +384,7 @@ def write_status(
             "d": ts.strftime("%Y-%m-%d"),
             "hy": None if pd.isna(hy_re.loc[ts]) else round(float(hy_re.loc[ts]), 2),
             "ig": None if pd.isna(ig_re.loc[ts]) else round(float(ig_re.loc[ts]), 2),
+            "real10y": None if pd.isna(real_re.loc[ts]) else round(float(real_re.loc[ts]), 2),
             "vix": None if pd.isna(vix_re.loc[ts]) else round(float(vix_re.loc[ts]), 2),
             "jpy": None if pd.isna(jpy_re.loc[ts]) else round(float(jpy_re.loc[ts]), 2),
             "move": None if pd.isna(mv_re.loc[ts]) else round(float(mv_re.loc[ts]), 2),

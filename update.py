@@ -290,6 +290,7 @@ def write_status(
     sofr: pd.Series | None = None,
     iorb: pd.Series | None = None,
     effr: pd.Series | None = None,
+    tgcr: pd.Series | None = None,
     wresbal: pd.Series | None = None,
     srf_by_day: dict[str, float] | None = None,
 ) -> None:
@@ -359,6 +360,13 @@ def write_status(
             latest["effr_pct"] = round(float(effr.loc[d_se]), 4)
             latest["sofr_minus_effr_bp"] = round((float(sofr.loc[d_se]) - float(effr.loc[d_se])) * 100.0, 2)
 
+    if sofr is not None and tgcr is not None and not sofr.empty and not tgcr.empty:
+        both_st = sofr.dropna().index.intersection(tgcr.dropna().index)
+        if len(both_st) > 0:
+            d_st = both_st[-1]
+            latest["tgcr_pct"] = round(float(tgcr.loc[d_st]), 4)
+            latest["sofr_minus_tgcr_bp"] = round((float(sofr.loc[d_st]) - float(tgcr.loc[d_st])) * 100.0, 2)
+
     srf_map = srf_by_day or {}
     if srf_map:
         srf_dates = sorted(srf_map.keys())
@@ -381,9 +389,11 @@ def write_status(
     net_re = net_t.reindex(all_idx).ffill()
     d30_re = net_t.diff(30).reindex(all_idx).ffill() * 1000.0
     tga_re = (tga_t * 1000.0).reindex(all_idx).ffill()
+    wres_re = (wresbal / 1_000_000).reindex(all_idx).ffill() if wresbal is not None and not wresbal.empty else pd.Series(index=all_idx, dtype=float)
     sofr_re = sofr.reindex(all_idx).ffill() if sofr is not None and not sofr.empty else pd.Series(index=all_idx, dtype=float)
     iorb_re = iorb.reindex(all_idx).ffill() if iorb is not None and not iorb.empty else pd.Series(index=all_idx, dtype=float)
     effr_re = effr.reindex(all_idx).ffill() if effr is not None and not effr.empty else pd.Series(index=all_idx, dtype=float)
+    tgcr_re = tgcr.reindex(all_idx).ffill() if tgcr is not None and not tgcr.empty else pd.Series(index=all_idx, dtype=float)
 
     rows_180 = []
     for ts in all_idx:
@@ -391,15 +401,19 @@ def write_status(
         sv = None if pd.isna(sofr_re.loc[ts]) else round(float(sofr_re.loc[ts]), 2)
         iv = None if pd.isna(iorb_re.loc[ts]) else round(float(iorb_re.loc[ts]), 2)
         ev = None if pd.isna(effr_re.loc[ts]) else round(float(effr_re.loc[ts]), 2)
+        tv = None if pd.isna(tgcr_re.loc[ts]) else round(float(tgcr_re.loc[ts]), 2)
         rows_180.append({
             "d": ds,
             "net_T": None if pd.isna(net_re.loc[ts]) else round(float(net_re.loc[ts]), 3),
             "d30_B": None if pd.isna(d30_re.loc[ts]) else round(float(d30_re.loc[ts]), 1),
             "tga_B": None if pd.isna(tga_re.loc[ts]) else round(float(tga_re.loc[ts]), 1),
+            "wresbal_T": None if pd.isna(wres_re.loc[ts]) else round(float(wres_re.loc[ts]), 3),
             "sofr": sv,
             "effr": ev,
+            "tgcr": tv,
             "sofr_iorb": round((sv - iv) * 100.0, 1) if sv is not None and iv is not None else None,
             "sofr_effr": round((sv - ev) * 100.0, 1) if sv is not None and ev is not None else None,
+            "sofr_tgcr": round((sv - tv) * 100.0, 1) if sv is not None and tv is not None else None,
             "srf_B": round(float(srf_map.get(ds, 0.0)), 2),
         })
     data_dir = Path(__file__).parent / "data"
@@ -418,7 +432,7 @@ def main() -> int:
     print(f"  WTREGEN:   {len(tga):>5} pts, latest {tga.index[-1].date()}  ${tga.iloc[-1]/1_000_000:.2f}T")
     print(f"  RRPONTSYD: {len(rrp):>5} pts, latest {rrp.index[-1].date()}  ${rrp.iloc[-1]/1_000:.2f}T")
 
-    print("Fetching funding + reserves (SOFR, IORB, EFFR, WRESBAL, NYFed SRF)...")
+    print("Fetching funding + reserves (SOFR, IORB, EFFR, TGCR, WRESBAL, NYFed SRF)...")
     sofr = fetch_fred("SOFR")
     iorb = fetch_fred("IORB")
     try:
@@ -426,6 +440,11 @@ def main() -> int:
     except Exception as exc:
         print(f"  (EFFR fetch skipped: {exc})")
         effr = pd.Series(dtype=float)
+    try:
+        tgcr = fetch_fred("TGCRRATE")
+    except Exception as exc:
+        print(f"  (TGCR fetch skipped: {exc})")
+        tgcr = pd.Series(dtype=float)
     wresbal = fetch_fred("WRESBAL")
     srf_by_day = fetch_nyfed_srf()
     print(f"  SOFR:      {len(sofr):>5} pts, latest {sofr.index[-1].date()}  {sofr.iloc[-1]:.2f}%")
@@ -454,7 +473,7 @@ def main() -> int:
     print(f"  wrote {p2}")
     print(f"  wrote {p3}")
 
-    write_status(walcl, tga, rrp, sofr=sofr, iorb=iorb, effr=effr, wresbal=wresbal, srf_by_day=srf_by_day)
+    write_status(walcl, tga, rrp, sofr=sofr, iorb=iorb, effr=effr, tgcr=tgcr, wresbal=wresbal, srf_by_day=srf_by_day)
     print("Wrote latest.json + data/a_series_180d.json")
     return 0
 

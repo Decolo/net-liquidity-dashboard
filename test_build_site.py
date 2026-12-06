@@ -298,8 +298,11 @@ class TestSeriesArtifact(unittest.TestCase):
         self.assertEqual(series["schema_version"], 1)
         self.assertGreaterEqual(len(series["rows"]), 2)
         last = series["rows"][-1]
-        for k in ("d", "net_T", "d30_B", "sofr_iorb", "srf_B", "hy", "move", "vix", "jpy"):
+        for k in ("d", "net_T", "d30_B", "wresbal_T", "sofr_iorb", "sofr_tgcr", "srf_B", "hy", "real10y", "move", "vix", "jpy"):
             self.assertIn(k, last)
+        snap = build_site.site_snapshot()
+        for sk in ("wresbal_T", "sofr_minus_tgcr_bp", "real10y_pct"):
+            self.assertIn(sk, snap["summary"])
         text = _json.dumps(series, ensure_ascii=False)
         self.assertNotIn("/Users/", text)
         self.assertNotIn("holdings", text)

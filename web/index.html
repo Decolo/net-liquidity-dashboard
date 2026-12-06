@@ -269,6 +269,35 @@
       gap: 10px;
       margin-bottom: 8px;
     }
+    .head-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .mini-seg {
+      display: inline-flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .mini-seg button {
+      background: transparent;
+      color: var(--text-dim);
+      border: 0;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mini-seg button.active {
+      background: var(--card-hover);
+      color: var(--text);
+    }
     .step-label {
       font-size: 0.73rem;
       font-weight: 700;
@@ -497,7 +526,13 @@
             <div class="step-label">第 1 站 · 源头水量（A层）</div>
             <div class="card-title">池子里的活水在变多还是变少？</div>
           </div>
-          <span class="badge amber" id="c1-badge">—</span>
+          <div class="head-right">
+            <div class="mini-seg" data-card="water">
+              <button data-mode="net" class="active">总水位</button>
+              <button data-mode="res">准备金红线</button>
+            </div>
+            <span class="badge amber" id="c1-badge">—</span>
+          </div>
         </div>
         <div class="kpi-row">
           <span class="kpi-big" id="c1-big">—</span>
@@ -506,7 +541,7 @@
         <div class="analogy" id="c1-analogy">看央行总资产减去政府水库与逆回购后的可用活水变化。</div>
         <div class="chart-box" id="chart-water"></div>
         <div class="how-read">
-          <span>读图：蓝线看总水位；底下绿柱=在放水，红柱=在抽水</span>
+          <span id="c1-read">读图：蓝线看总水位；绿柱=放水，红柱=抽水（可点右上切看 2.8T 准备金红线）</span>
           <span id="c1-date">数据日：—</span>
         </div>
       </article>
@@ -517,7 +552,13 @@
             <div class="step-label">第 2 站 · 隔夜水价（A层）</div>
             <div class="card-title">银行之间借一晚现金贵不贵？</div>
           </div>
-          <span class="badge amber" id="c2-badge">—</span>
+          <div class="head-right">
+            <div class="mini-seg" data-card="price">
+              <button data-mode="iorb" class="active">隔夜利差</button>
+              <button data-mode="tgcr">大行过路费</button>
+            </div>
+            <span class="badge amber" id="c2-badge">—</span>
+          </div>
         </div>
         <div class="kpi-row">
           <span class="kpi-big" id="c2-big">—</span>
@@ -526,7 +567,7 @@
         <div class="analogy" id="c2-analogy">对比当铺押国债借钱利息与央行准备金利息，判断银行手头紧不紧。</div>
         <div class="chart-box" id="chart-price"></div>
         <div class="how-read">
-          <span>读图：橙线冲过 +15 红虚线=抢钱警报；红柱=去央行挂急诊金额</span>
+          <span id="c2-read">读图：橙线过 +15 红虚线=抢钱警报；红柱=去央行挂急诊（右上可切大行过路费）</span>
           <span id="c2-date">数据日：—</span>
         </div>
       </article>
@@ -534,19 +575,25 @@
       <article class="card" id="card-3">
         <div class="card-head">
           <div>
-            <div class="step-label">第 3 站 · 企业信用与债市（B层）</div>
-            <div class="card-title">水管紧了，伤到实体企业借钱了吗？</div>
+            <div class="step-label">第 3 站 · 企业信用与估值重力（B层）</div>
+            <div class="card-title">伤到实体企业了吗？真实利息重不重？</div>
           </div>
-          <span class="badge green" id="c3-badge">—</span>
+          <div class="head-right">
+            <div class="mini-seg" data-card="credit">
+              <button data-mode="hy" class="active">违约保费</button>
+              <button data-mode="real">10年真利息</button>
+            </div>
+            <span class="badge green" id="c3-badge">—</span>
+          </div>
         </div>
         <div class="kpi-row">
           <span class="kpi-big" id="c3-big">—</span>
           <span class="kpi-sub" id="c3-sub">—</span>
         </div>
-        <div class="analogy" id="c3-analogy">看差公司发债多交的违约保费和债市波动，区分“银行缺零钱”与“企业倒闭潮”。</div>
+        <div class="analogy" id="c3-analogy">看差公司违约保费和扣通胀后的真实利率，区分“企业爆雷”与“估值受压”。</div>
         <div class="chart-box" id="chart-credit"></div>
         <div class="how-read">
-          <span>读图：紫线只要远低于 4.5% 红虚线，实体信贷就还在安全区</span>
+          <span id="c3-read">读图：紫线低于 4.5% 红虚线=信贷安全（右上可切看 10年实际利率重力线）</span>
           <span id="c3-date">数据日：—</span>
         </div>
       </article>
@@ -628,6 +675,7 @@
     let IS_SERVER = false;
     let SERIES_ROWS = [];
     let currentDays = 180;
+    const cardModes = { water: 'net', price: 'iorb', credit: 'hy' };
     const charts = {};
 
     const RATING_MAP = {
@@ -712,52 +760,57 @@
       const latestDate = lastRow.d || a.as_of || (brief && brief.as_of) || '—';
       $('asof-txt').textContent = `最新数据截至 ${latestDate} · 页面更新 ${(snap && snap.generated_utc) || '—'}`;
 
-      // Card 1 & Pipe 1: Water
-      const wTone = d30Yi != null && d30Yi < -200 ? 'amber' : 'green';
-      const wWord = d30Yi != null && d30Yi < -200 ? '偏抽水' : (d30Yi != null && d30Yi > 200 ? '偏放水' : '水位平稳');
+      // Card 1 & Pipe 1: Water + Bank Reserves 2.8T Floor
+      const wres = s.wresbal_T ?? lastRow.wresbal_T;
+      const wTone = (wres != null && wres < 2.80) ? 'red' : (((d30Yi != null && d30Yi < -200) || (wres != null && wres < 3.00)) ? 'amber' : 'green');
+      const wWord = (wres != null && wres < 2.80) ? '触缺水线' : ((wres != null && wres < 3.00) ? '底水偏浅' : (d30Yi != null && d30Yi < -200 ? '偏抽水' : (d30Yi != null && d30Yi > 200 ? '偏放水' : '水位平稳')));
       setDot($('p1-dot'), wTone);
       setBadge($('c1-badge'), wWord, wTone);
       $('p1-val').textContent = `${fmt(s.net_liquidity_T, 2)} 万亿$ · ${wWord}`;
-      $('p1-sub').textContent = d30Yi != null ? `近30天 ${d30Yi >= 0 ? '+' : ''}${d30Yi} 亿$` : '—';
+      $('p1-sub').textContent = `底水 ${fmt(wres, 2)}T (红线2.8T) · 30天${d30Yi != null ? (d30Yi >= 0 ? '+' : '') + d30Yi + '亿$' : '—'}`;
       $('c1-big').textContent = `${fmt(s.net_liquidity_T, 2)} 万亿$`;
       const tgaYi = a.tga_T != null ? Math.round(a.tga_T * 10000) : (lastRow.tga_B != null ? Math.round(lastRow.tga_B * 10) : null);
-      $('c1-sub').textContent = `近30天 ${d30Yi != null ? (d30Yi >= 0 ? '+' : '') + d30Yi + ' 亿$' : '—'} · 政府水库(TGA) ${tgaYi != null ? tgaYi + ' 亿$' : '—'} · 备用池(RRP) ${fmt(s.rrp_T, 2)} 万亿$`;
-      $('c1-analogy').textContent = tgaYi != null && tgaYi >= 8000
-        ? `比喻：政府大水库锁住了约 ${tgaYi} 亿$现金未花出，逆回购备用池几乎见底，源头活水略偏紧。`
+      $('c1-sub').textContent = `银行底水(准备金) ${fmt(wres, 2)} 万亿$(红线 2.80T) · 近30天 ${d30Yi != null ? (d30Yi >= 0 ? '+' : '') + d30Yi + ' 亿$' : '—'} · TGA ${tgaYi != null ? tgaYi + ' 亿$' : '—'}`;
+      $('c1-analogy').textContent = (wres != null && wres < 3.00)
+        ? `比喻：总水库看着还有 ${fmt(s.net_liquidity_T, 2)} 万亿，但留在商业银行兜里的“底水”只剩 ${fmt(wres, 2)} 万亿，离 2.80 万亿露出河床红线很近了。`
         : `比喻：把央行总放水扣掉政府锁住的钱和闲钱停车场，剩下的才是银行体系真正能周转的活水。`;
       $('c1-date').textContent = `数据日：${a.as_of || latestDate}`;
 
-      // Card 2 & Pipe 2: Price & SRF
-      const pTone = (sofrBp != null && sofrBp >= 15) ? 'red' : ((sofrBp != null && sofrBp >= 5) || srfCum >= 10 ? 'amber' : 'green');
-      const pWord = pTone === 'red' ? '抢钱警报' : (pTone === 'amber' ? '水管偏紧' : '借钱不贵');
+      // Card 2 & Pipe 2: Price, SRF & Dealer Bridge Fee (SOFR-TGCR)
+      const stBp = s.sofr_minus_tgcr_bp ?? lastRow.sofr_tgcr;
+      const pTone = (sofrBp != null && sofrBp >= 15) ? 'red' : ((sofrBp != null && sofrBp >= 5) || srfCum >= 10 || (stBp != null && stBp >= 5) ? 'amber' : 'green');
+      const pWord = pTone === 'red' ? '抢钱警报' : ((stBp != null && stBp >= 5) ? '大行堵车' : (pTone === 'amber' ? '水管偏紧' : '借钱不贵'));
       setDot($('p2-dot'), pTone);
       setBadge($('c2-badge'), pWord, pTone);
       const bpStr = sofrBp != null ? `${sofrBp > 0 ? '+' : ''}${fmt(sofrBp, 0)} bp` : '—';
       $('p2-val').textContent = `利差 ${bpStr} · ${pWord}`;
-      $('p2-sub').textContent = srfCum > 0.5 ? `近5日央行急诊累计 ${fmt(srfCum, 1)} 十亿$` : '近5日央行急诊接近 0';
+      $('p2-sub').textContent = `过路费 ${stBp != null ? '+' + fmt(stBp, 0) + 'bp' : '—'} · 5日急诊 ${fmt(srfCum, 1)}B$`;
       $('c2-big').textContent = bpStr;
       const seBp = s.sofr_minus_effr_bp ?? lastRow.sofr_effr;
-      $('c2-sub').textContent = seBp != null
-        ? `押债(SOFR)比刷脸(EFFR) ${seBp >= 0 ? '贵出 +' + fmt(seBp, 0) : '便宜 ' + fmt(seBp, 0)} bp · 最新急诊 ${fmt(s.srf_latest_B ?? lastRow.srf_B, 1)} 十亿$`
-        : `SOFR 对比准备金利率 IORB · 最新央行急诊 ${fmt(s.srf_latest_B ?? lastRow.srf_B, 1)} 十亿$`;
-      $('c2-analogy').textContent = srfCum > 5
-        ? `比喻：当铺押国债借钱利息偏贵，逼得商业银行近期去央行窗口挂急诊（近5个操作日合计 ${fmt(srfCum, 1)} 十亿$）。`
-        : `比喻：只要利差在 0 附近且底下没有红柱子，说明银行之间现金充裕、没人去央行挂急诊。`;
+      $('c2-sub').textContent = `押债vs刷脸 ${seBp != null ? (seBp >= 0 ? '+' : '') + fmt(seBp, 0) + 'bp' : '—'} · 大行过路费(SOFR-TGCR) ${stBp != null ? '+' + fmt(stBp, 0) + 'bp' : '—'} · 最新急诊 ${fmt(s.srf_latest_B ?? lastRow.srf_B, 1)} 十亿$`;
+      $('c2-analogy').textContent = (stBp != null && stBp >= 4)
+        ? `比喻：大行通道过路费升到 +${fmt(stBp, 0)}bp，说明大银行因月末/考核期关门惜贷（管道堵车，熬过考核日通常自愈）。`
+        : (srfCum > 5
+          ? `比喻：当铺押国债借钱偏贵，商业银行近期去央行挂急诊（近5日合计 ${fmt(srfCum, 1)}B$），但大行过路费仅 +${fmt(stBp, 0)}bp，未现通道封死。`
+          : `比喻：只要利差在 0 附近且底下没有红柱子，说明银行之间现金充裕、没人去央行挂急诊。`);
       $('c2-date').textContent = `数据日：${a.srf_as_of || a.funding_as_of || latestDate}`;
 
-      // Card 3 & Pipe 3: Credit & MOVE
+      // Card 3 & Pipe 3: Credit, MOVE & 10Y Real Rate Gravity
       const moveVal = s.move ?? lastRow.move;
-      const cTone = (hy != null && hy >= 4.5) ? 'red' : ((hy != null && hy >= 4.0) || (moveVal != null && moveVal >= 115) ? 'amber' : 'green');
-      const cWord = cTone === 'red' ? '信贷收紧' : (cTone === 'amber' ? '利差抬头' : '安全平稳');
+      const real10y = s.real10y_pct ?? lastRow.real10y;
+      const cTone = (hy != null && hy >= 4.5) ? 'red' : ((hy != null && hy >= 4.0) || (moveVal != null && moveVal >= 115) || (real10y != null && real10y >= 2.5) ? 'amber' : 'green');
+      const cWord = (hy != null && hy >= 4.5) ? '信贷收紧' : ((hy != null && hy >= 4.0) ? '利差抬头' : ((real10y != null && real10y >= 2.5) ? '信贷稳·真息高' : '安全平稳'));
       setDot($('p3-dot'), cTone);
       setBadge($('c3-badge'), cWord, cTone);
       $('p3-val').textContent = `保费 ${fmt(hy, 2)}% · ${cWord}`;
-      $('p3-sub').textContent = moveVal != null ? `债市心跳 MOVE ${fmt(moveVal, 1)}` : '4.5% 以上才算高危';
+      $('p3-sub').textContent = `10年真利息 ${fmt(real10y, 2)}% · MOVE ${fmt(moveVal, 1)}`;
       $('c3-big').textContent = `${fmt(hy, 2)}%`;
-      $('c3-sub').textContent = `烂公司违约保费(HY) · 好公司保费(IG) ${fmt(s.ig_oas, 2)}% · 债市心跳(MOVE) ${fmt(moveVal, 1)}`;
-      $('c3-analogy').textContent = (hy != null && hy < 4.2)
-        ? `比喻：给差公司债券买“违约保险”依然不贵，说明就算银行间短期缺零钱，也还没传导成实体企业倒闭潮。`
-        : `比喻：违约保费明显抬头，市场开始担心高负债公司借新还旧的压力。`;
+      $('c3-sub').textContent = `烂公司违约保费(HY) · 10年真利息(实际利率) ${fmt(real10y, 2)}%(红线3.0%) · 债市心跳 ${fmt(moveVal, 1)}`;
+      $('c3-analogy').textContent = (hy != null && hy < 4.2 && real10y != null && real10y >= 2.5)
+        ? `比喻：企业违约保险不贵（未爆雷），但扣掉通胀后的10年真利息高达 ${fmt(real10y, 2)}%，像地心引力一样压制高估值科技股与黄金。`
+        : ((hy != null && hy < 4.2)
+          ? `比喻：给差公司债券买“违约保险”依然不贵，真实利率也温和，实体企业与科技估值均无压力。`
+          : `比喻：违约保费明显抬头，市场开始担心高负债公司借新还旧的压力。`);
       const hyDate = (bc.series && bc.series.BAMLH0A0HYM2 && bc.series.BAMLH0A0HYM2.as_of) || latestDate;
       $('c3-date').textContent = `数据日：${hyDate}`;
 
@@ -781,6 +834,9 @@
       const drivers = (brief && Array.isArray(brief.rating_drivers) && brief.rating_drivers.length)
         ? brief.rating_drivers.slice()
         : [];
+      if (wres != null && wres < 3.00) drivers.push(`商业银行准备金底水降至 ${fmt(wres, 2)} 万亿$，距 2.80 万亿$缺水红线仅余约 ${Math.round((wres - 2.80) * 10000)} 亿$`);
+      if (stBp != null && stBp >= 4) drivers.push(`大行过路费(SOFR-TGCR)升至 +${fmt(stBp, 0)}bp，属月末/考核期惜贷堵车`);
+      if (real10y != null && real10y >= 2.5) drivers.push(`10年美债实际利率达 ${fmt(real10y, 2)}%（逼近 3.0% 红线），科技股估值与黄金承压`);
       if (srfCum > 5) drivers.push(`纽约联储急诊窗口近5日累计借出 $${fmt(srfCum, 1)}B，留意税期与月底是否继续放量`);
       if (!drivers.length) drivers.push('四站核心指标均在舒适区间，暂无异常流动性警报');
       $('watch-items').innerHTML = drivers.map(d => `<span>• ${d}</span>`).join('');
@@ -827,216 +883,428 @@
       const gridLine = cssVar('--grid-line');
       const textDim = cssVar('--text-dim');
 
-      charts.water.setOption({
-        tooltip: {
-          ...baseTooltip(),
-          formatter: (params) => {
-            const r = rows[params[0].dataIndex];
-            const dTxt = r.d30_B == null ? '—' : (r.d30_B >= 0 ? `+${r.d30_B} 十亿$ (放水)` : `${r.d30_B} 十亿$ (抽水)`);
-            return `<b>${r.d}</b><br/>可用净水位：<b>${r.net_T ?? '—'} 万亿$</b><br/>近30天进出：<b>${dTxt}</b>`;
-          }
-        },
-        legend: {
-          top: 0, right: 0, itemWidth: 12, itemHeight: 8,
-          textStyle: { color: textDim, fontSize: 11 },
-          data: ['可用净水位(万亿$)', '近30天进出水(十亿$)']
-        },
-        grid: { left: 48, right: 50, top: 32, bottom: 26 },
-        xAxis: baseAxis(dates),
-        yAxis: [
-          {
+      if (cardModes.water === 'res') {
+        $('c1-read').textContent = '读图：青线看商业银行准备金底水；跌破 2.80T 红虚线=银行体系真缺水';
+        charts.water.setOption({
+          tooltip: {
+            ...baseTooltip(),
+            formatter: (params) => {
+              const r = rows[params[0].dataIndex];
+              return `<b>${r.d}</b><br/>商业银行准备金底水：<b>${r.wresbal_T ?? '—'} 万亿$</b>（2.80T 缺水红线）<br/>总可用净水位：<b>${r.net_T ?? '—'} 万亿$</b>`;
+            }
+          },
+          legend: {
+            top: 0, right: 0, itemWidth: 12, itemHeight: 8,
+            textStyle: { color: textDim, fontSize: 11 },
+            data: ['银行准备金底水(万亿$)']
+          },
+          grid: { left: 50, right: 24, top: 32, bottom: 26 },
+          xAxis: baseAxis(dates),
+          yAxis: [{
             type: 'value',
-            min: (v) => Math.floor((v.min - 0.05) * 100) / 100,
-            max: (v) => Math.ceil((v.max + 0.04) * 100) / 100,
+            min: (v) => Math.min(2.70, Math.floor((v.min - 0.08) * 100) / 100),
+            max: (v) => Math.max(3.15, Math.ceil((v.max + 0.06) * 100) / 100),
             splitLine: { lineStyle: { color: gridLine } },
             axisLabel: { color: textDim, fontSize: 11, formatter: '{value}T' }
-          },
-          {
-            type: 'value',
-            splitLine: { show: false },
-            axisLabel: { color: textDim, fontSize: 11, formatter: '{value}B' }
-          }
-        ],
-        series: [
-          {
-            name: '近30天进出水(十亿$)',
-            type: 'bar',
-            yAxisIndex: 1,
-            barMaxWidth: 8,
-            data: rows.map(r => r.d30_B == null ? null : ({
-              value: r.d30_B,
-              itemStyle: {
-                color: r.d30_B >= 0 ? 'rgba(16, 185, 129, 0.45)' : 'rgba(244, 63, 94, 0.48)',
-                borderRadius: r.d30_B >= 0 ? [3, 3, 0, 0] : [0, 0, 3, 3]
-              }
-            }))
-          },
-          {
-            name: '可用净水位(万亿$)',
+          }],
+          series: [{
+            name: '银行准备金底水(万亿$)',
             type: 'line',
-            yAxisIndex: 0,
             smooth: true,
             showSymbol: false,
             connectNulls: true,
-            lineStyle: { width: 2.8, color: '#38bdf8' },
+            lineStyle: { width: 2.8, color: '#10b981' },
             areaStyle: {
               color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                { offset: 0, color: 'rgba(56, 189, 248, 0.25)' },
-                { offset: 1, color: 'rgba(56, 189, 248, 0.0)' }
+                { offset: 0, color: 'rgba(16, 185, 129, 0.22)' },
+                { offset: 1, color: 'rgba(16, 185, 129, 0.0)' }
               ])
-            },
-            data: rows.map(r => r.net_T)
-          }
-        ]
-      }, true);
-
-      charts.price.setOption({
-        tooltip: {
-          ...baseTooltip(),
-          formatter: (params) => {
-            const r = rows[params[0].dataIndex];
-            let s = `<b>${r.d}</b><br/>隔夜利差 (SOFR-IORB)：<b>${r.sofr_iorb != null ? (r.sofr_iorb > 0 ? '+' : '') + r.sofr_iorb + ' bp' : '—'}</b><br/>`;
-            if (r.sofr_effr != null) {
-              s += `当铺vs刷脸 (SOFR-EFFR)：<b>${r.sofr_effr > 0 ? '+' : ''}${r.sofr_effr} bp</b><br/>`;
-            }
-            s += `去央行挂急诊 (SRF)：<b>${r.srf_B > 0 ? r.srf_B + ' 十亿$' : '0'}</b>`;
-            return s;
-          }
-        },
-        legend: {
-          top: 0, right: 0, itemWidth: 12, itemHeight: 8,
-          textStyle: { color: textDim, fontSize: 11 },
-          data: ['隔夜利差(bp)', '央行急诊借款(十亿$)']
-        },
-        grid: { left: 44, right: 48, top: 32, bottom: 26 },
-        xAxis: baseAxis(dates),
-        yAxis: [
-          {
-            type: 'value',
-            min: (v) => Math.min(-6, Math.floor(v.min - 2)),
-            max: (v) => Math.max(20, Math.ceil(v.max + 3)),
-            splitLine: { lineStyle: { color: gridLine } },
-            axisLabel: { color: textDim, fontSize: 11, formatter: '{value}bp' }
-          },
-          {
-            type: 'value',
-            min: 0,
-            max: (v) => Math.max(30, Math.ceil((v.max || 10) * 1.25)),
-            splitLine: { show: false },
-            axisLabel: { color: textDim, fontSize: 11, formatter: '${value}B' }
-          }
-        ],
-        series: [
-          {
-            name: '央行急诊借款(十亿$)',
-            type: 'bar',
-            yAxisIndex: 1,
-            barMaxWidth: 10,
-            itemStyle: { color: '#f43f5e', borderRadius: [3, 3, 0, 0] },
-            data: rows.map(r => r.srf_B)
-          },
-          {
-            name: '隔夜利差(bp)',
-            type: 'line',
-            yAxisIndex: 0,
-            smooth: true,
-            showSymbol: false,
-            connectNulls: true,
-            lineStyle: { width: 2.6, color: '#f59e0b' },
-            markArea: {
-              silent: true,
-              data: [[{ yAxis: -15, itemStyle: { color: 'rgba(16, 185, 129, 0.07)' } }, { yAxis: 0 }]]
             },
             markLine: {
               silent: true,
               symbol: 'none',
               data: [
                 {
-                  yAxis: 15,
-                  lineStyle: { color: '#f43f5e', type: 'dashed', width: 1.5 },
-                  label: { formatter: '抢钱警报线 +15bp', color: '#f43f5e', fontSize: 10, position: 'insideEndTop' }
+                  yAxis: 2.80,
+                  lineStyle: { color: '#f43f5e', type: 'dashed', width: 1.6 },
+                  label: { formatter: '缺水河床红线 2.80T', color: '#f43f5e', fontSize: 10, position: 'insideEndTop' }
                 },
                 {
-                  yAxis: 0,
-                  lineStyle: { color: '#10b981', type: 'dotted', width: 1 },
-                  label: { formatter: '0bp 便宜线', color: '#10b981', fontSize: 10, position: 'insideStartBottom' }
+                  yAxis: 3.00,
+                  lineStyle: { color: '#f59e0b', type: 'dotted', width: 1.2 },
+                  label: { formatter: '警戒线 3.00T', color: '#f59e0b', fontSize: 10, position: 'insideStartTop' }
                 }
               ]
             },
-            data: rows.map(r => r.sofr_iorb)
-          }
-        ]
-      }, true);
+            data: rows.map(r => r.wresbal_T)
+          }]
+        }, true);
+      } else {
+        $('c1-read').textContent = '读图：蓝线看总水位；绿柱=放水，红柱=抽水（右上可切看 2.8T 准备金红线）';
+        charts.water.setOption({
+          tooltip: {
+            ...baseTooltip(),
+            formatter: (params) => {
+              const r = rows[params[0].dataIndex];
+              const dTxt = r.d30_B == null ? '—' : (r.d30_B >= 0 ? `+${r.d30_B} 十亿$ (放水)` : `${r.d30_B} 十亿$ (抽水)`);
+              return `<b>${r.d}</b><br/>可用净水位：<b>${r.net_T ?? '—'} 万亿$</b><br/>近30天进出：<b>${dTxt}</b><br/>银行准备金底水：<b>${r.wresbal_T ?? '—'} 万亿$</b>（红线 2.80T）`;
+            }
+          },
+          legend: {
+            top: 0, right: 0, itemWidth: 12, itemHeight: 8,
+            textStyle: { color: textDim, fontSize: 11 },
+            data: ['可用净水位(万亿$)', '近30天进出水(十亿$)']
+          },
+          grid: { left: 48, right: 50, top: 32, bottom: 26 },
+          xAxis: baseAxis(dates),
+          yAxis: [
+            {
+              type: 'value',
+              min: (v) => Math.floor((v.min - 0.05) * 100) / 100,
+              max: (v) => Math.ceil((v.max + 0.04) * 100) / 100,
+              splitLine: { lineStyle: { color: gridLine } },
+              axisLabel: { color: textDim, fontSize: 11, formatter: '{value}T' }
+            },
+            {
+              type: 'value',
+              splitLine: { show: false },
+              axisLabel: { color: textDim, fontSize: 11, formatter: '{value}B' }
+            }
+          ],
+          series: [
+            {
+              name: '近30天进出水(十亿$)',
+              type: 'bar',
+              yAxisIndex: 1,
+              barMaxWidth: 8,
+              data: rows.map(r => r.d30_B == null ? null : ({
+                value: r.d30_B,
+                itemStyle: {
+                  color: r.d30_B >= 0 ? 'rgba(16, 185, 129, 0.45)' : 'rgba(244, 63, 94, 0.48)',
+                  borderRadius: r.d30_B >= 0 ? [3, 3, 0, 0] : [0, 0, 3, 3]
+                }
+              }))
+            },
+            {
+              name: '可用净水位(万亿$)',
+              type: 'line',
+              yAxisIndex: 0,
+              smooth: true,
+              showSymbol: false,
+              connectNulls: true,
+              lineStyle: { width: 2.8, color: '#38bdf8' },
+              areaStyle: {
+                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                  { offset: 0, color: 'rgba(56, 189, 248, 0.25)' },
+                  { offset: 1, color: 'rgba(56, 189, 248, 0.0)' }
+                ])
+              },
+              data: rows.map(r => r.net_T)
+            }
+          ]
+        }, true);
+      }
 
-      charts.credit.setOption({
-        tooltip: {
-          ...baseTooltip(),
-          formatter: (params) => {
-            const r = rows[params[0].dataIndex];
-            return `<b>${r.d}</b><br/>烂公司违约保费 (HY)：<b>${r.hy != null ? r.hy + '%' : '—'}</b>（4.5%以上高危）<br/>债市心跳 (MOVE)：<b>${r.move != null ? r.move : '—'}</b>`;
-          }
-        },
-        legend: {
-          top: 0, right: 0, itemWidth: 12, itemHeight: 8,
-          textStyle: { color: textDim, fontSize: 11 },
-          data: ['违约保费 HY(%)', '债市心跳 MOVE']
-        },
-        grid: { left: 44, right: 44, top: 32, bottom: 26 },
-        xAxis: baseAxis(dates),
-        yAxis: [
-          {
-            type: 'value',
-            min: (v) => Math.min(2.3, Math.floor((v.min - 0.2) * 10) / 10),
-            max: (v) => Math.max(4.8, Math.ceil((v.max + 0.3) * 10) / 10),
-            splitLine: { lineStyle: { color: gridLine } },
-            axisLabel: { color: textDim, fontSize: 11, formatter: '{value}%' }
+      if (cardModes.price === 'tgcr') {
+        $('c2-read').textContent = '读图：紫线过 +4bp=月末考核堵车，过 +6bp=大行惜贷封路；红柱=央行急诊';
+        charts.price.setOption({
+          tooltip: {
+            ...baseTooltip(),
+            formatter: (params) => {
+              const r = rows[params[0].dataIndex];
+              return `<b>${r.d}</b><br/>大行通道过路费 (SOFR-TGCR)：<b>${r.sofr_tgcr != null ? '+' + r.sofr_tgcr + ' bp' : '—'}</b><br/>隔夜利差 (SOFR-IORB)：<b>${r.sofr_iorb != null ? (r.sofr_iorb > 0 ? '+' : '') + r.sofr_iorb + ' bp' : '—'}</b><br/>去央行挂急诊 (SRF)：<b>${r.srf_B > 0 ? r.srf_B + ' 十亿$' : '0'}</b>`;
+            }
           },
-          {
-            type: 'value',
-            min: (v) => Math.max(50, Math.floor((v.min || 70) - 15)),
-            max: (v) => Math.max(130, Math.ceil((v.max || 110) + 15)),
-            splitLine: { show: false },
-            axisLabel: { color: textDim, fontSize: 11 }
-          }
-        ],
-        series: [
-          {
-            name: '违约保费 HY(%)',
-            type: 'line',
-            yAxisIndex: 0,
-            smooth: true,
-            showSymbol: false,
-            connectNulls: true,
-            lineStyle: { width: 2.8, color: '#a78bfa' },
-            areaStyle: {
-              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                { offset: 0, color: 'rgba(167, 139, 250, 0.22)' },
-                { offset: 1, color: 'rgba(167, 139, 250, 0.0)' }
-              ])
-            },
-            markLine: {
-              silent: true,
-              symbol: 'none',
-              data: [{
-                yAxis: 4.5,
-                lineStyle: { color: '#f43f5e', type: 'dashed', width: 1.5 },
-                label: { formatter: '信贷爆雷红线 4.5%', color: '#f43f5e', fontSize: 10, position: 'insideEndTop' }
-              }]
-            },
-            data: rows.map(r => r.hy)
+          legend: {
+            top: 0, right: 0, itemWidth: 12, itemHeight: 8,
+            textStyle: { color: textDim, fontSize: 11 },
+            data: ['大行过路费(bp)', '央行急诊借款(十亿$)']
           },
-          {
-            name: '债市心跳 MOVE',
-            type: 'line',
-            yAxisIndex: 1,
-            smooth: true,
-            showSymbol: false,
-            connectNulls: true,
-            lineStyle: { width: 1.8, type: 'dashed', color: '#38bdf8' },
-            data: rows.map(r => r.move)
-          }
-        ]
-      }, true);
+          grid: { left: 44, right: 48, top: 32, bottom: 26 },
+          xAxis: baseAxis(dates),
+          yAxis: [
+            {
+              type: 'value',
+              min: -1,
+              max: (v) => Math.max(8, Math.ceil((v.max || 5) + 2)),
+              splitLine: { lineStyle: { color: gridLine } },
+              axisLabel: { color: textDim, fontSize: 11, formatter: '{value}bp' }
+            },
+            {
+              type: 'value',
+              min: 0,
+              max: (v) => Math.max(30, Math.ceil((v.max || 10) * 1.25)),
+              splitLine: { show: false },
+              axisLabel: { color: textDim, fontSize: 11, formatter: '${value}B' }
+            }
+          ],
+          series: [
+            {
+              name: '央行急诊借款(十亿$)',
+              type: 'bar',
+              yAxisIndex: 1,
+              barMaxWidth: 10,
+              itemStyle: { color: '#f43f5e', borderRadius: [3, 3, 0, 0] },
+              data: rows.map(r => r.srf_B)
+            },
+            {
+              name: '大行过路费(bp)',
+              type: 'line',
+              yAxisIndex: 0,
+              smooth: true,
+              showSymbol: false,
+              connectNulls: true,
+              lineStyle: { width: 2.6, color: '#a78bfa' },
+              markLine: {
+                silent: true,
+                symbol: 'none',
+                data: [
+                  {
+                    yAxis: 6,
+                    lineStyle: { color: '#f43f5e', type: 'dashed', width: 1.5 },
+                    label: { formatter: '大行惜贷红线 +6bp', color: '#f43f5e', fontSize: 10, position: 'insideEndTop' }
+                  },
+                  {
+                    yAxis: 4,
+                    lineStyle: { color: '#f59e0b', type: 'dotted', width: 1.2 },
+                    label: { formatter: '月末考核堵车 +4bp', color: '#f59e0b', fontSize: 10, position: 'insideStartTop' }
+                  }
+                ]
+              },
+              data: rows.map(r => r.sofr_tgcr)
+            }
+          ]
+        }, true);
+      } else {
+        $('c2-read').textContent = '读图：橙线过 +15 红虚线=抢钱警报；红柱=去央行挂急诊（右上可切大行过路费）';
+        charts.price.setOption({
+          tooltip: {
+            ...baseTooltip(),
+            formatter: (params) => {
+              const r = rows[params[0].dataIndex];
+              let s = `<b>${r.d}</b><br/>隔夜利差 (SOFR-IORB)：<b>${r.sofr_iorb != null ? (r.sofr_iorb > 0 ? '+' : '') + r.sofr_iorb + ' bp' : '—'}</b><br/>`;
+              if (r.sofr_tgcr != null) s += `大行过路费 (SOFR-TGCR)：<b>+${r.sofr_tgcr} bp</b><br/>`;
+              if (r.sofr_effr != null) s += `当铺vs刷脸 (SOFR-EFFR)：<b>${r.sofr_effr > 0 ? '+' : ''}${r.sofr_effr} bp</b><br/>`;
+              s += `去央行挂急诊 (SRF)：<b>${r.srf_B > 0 ? r.srf_B + ' 十亿$' : '0'}</b>`;
+              return s;
+            }
+          },
+          legend: {
+            top: 0, right: 0, itemWidth: 12, itemHeight: 8,
+            textStyle: { color: textDim, fontSize: 11 },
+            data: ['隔夜利差(bp)', '央行急诊借款(十亿$)']
+          },
+          grid: { left: 44, right: 48, top: 32, bottom: 26 },
+          xAxis: baseAxis(dates),
+          yAxis: [
+            {
+              type: 'value',
+              min: (v) => Math.min(-6, Math.floor(v.min - 2)),
+              max: (v) => Math.max(20, Math.ceil(v.max + 3)),
+              splitLine: { lineStyle: { color: gridLine } },
+              axisLabel: { color: textDim, fontSize: 11, formatter: '{value}bp' }
+            },
+            {
+              type: 'value',
+              min: 0,
+              max: (v) => Math.max(30, Math.ceil((v.max || 10) * 1.25)),
+              splitLine: { show: false },
+              axisLabel: { color: textDim, fontSize: 11, formatter: '${value}B' }
+            }
+          ],
+          series: [
+            {
+              name: '央行急诊借款(十亿$)',
+              type: 'bar',
+              yAxisIndex: 1,
+              barMaxWidth: 10,
+              itemStyle: { color: '#f43f5e', borderRadius: [3, 3, 0, 0] },
+              data: rows.map(r => r.srf_B)
+            },
+            {
+              name: '隔夜利差(bp)',
+              type: 'line',
+              yAxisIndex: 0,
+              smooth: true,
+              showSymbol: false,
+              connectNulls: true,
+              lineStyle: { width: 2.6, color: '#f59e0b' },
+              markArea: {
+                silent: true,
+                data: [[{ yAxis: -15, itemStyle: { color: 'rgba(16, 185, 129, 0.07)' } }, { yAxis: 0 }]]
+              },
+              markLine: {
+                silent: true,
+                symbol: 'none',
+                data: [
+                  {
+                    yAxis: 15,
+                    lineStyle: { color: '#f43f5e', type: 'dashed', width: 1.5 },
+                    label: { formatter: '抢钱警报线 +15bp', color: '#f43f5e', fontSize: 10, position: 'insideEndTop' }
+                  },
+                  {
+                    yAxis: 0,
+                    lineStyle: { color: '#10b981', type: 'dotted', width: 1 },
+                    label: { formatter: '0bp 便宜线', color: '#10b981', fontSize: 10, position: 'insideStartBottom' }
+                  }
+                ]
+              },
+              data: rows.map(r => r.sofr_iorb)
+            }
+          ]
+        }, true);
+      }
+
+      if (cardModes.credit === 'real') {
+        $('c3-read').textContent = '读图：金线过 2.5% 估值承压，过 3.0% 红虚线=科技股与黄金强重力压制';
+        charts.credit.setOption({
+          tooltip: {
+            ...baseTooltip(),
+            formatter: (params) => {
+              const r = rows[params[0].dataIndex];
+              return `<b>${r.d}</b><br/>10年美债实际利率 (真利息)：<b>${r.real10y != null ? r.real10y + '%' : '—'}</b><br/>烂公司违约保费 (HY)：<b>${r.hy != null ? r.hy + '%' : '—'}</b><br/>债市心跳 (MOVE)：<b>${r.move ?? '—'}</b>`;
+            }
+          },
+          legend: {
+            top: 0, right: 0, itemWidth: 12, itemHeight: 8,
+            textStyle: { color: textDim, fontSize: 11 },
+            data: ['10年实际利率(%)', '债市心跳 MOVE']
+          },
+          grid: { left: 44, right: 44, top: 32, bottom: 26 },
+          xAxis: baseAxis(dates),
+          yAxis: [
+            {
+              type: 'value',
+              min: (v) => Math.min(1.6, Math.floor((v.min - 0.2) * 10) / 10),
+              max: (v) => Math.max(3.2, Math.ceil((v.max + 0.2) * 10) / 10),
+              splitLine: { lineStyle: { color: gridLine } },
+              axisLabel: { color: textDim, fontSize: 11, formatter: '{value}%' }
+            },
+            {
+              type: 'value',
+              min: (v) => Math.max(50, Math.floor((v.min || 70) - 15)),
+              max: (v) => Math.max(130, Math.ceil((v.max || 110) + 15)),
+              splitLine: { show: false },
+              axisLabel: { color: textDim, fontSize: 11 }
+            }
+          ],
+          series: [
+            {
+              name: '10年实际利率(%)',
+              type: 'line',
+              yAxisIndex: 0,
+              smooth: true,
+              showSymbol: false,
+              connectNulls: true,
+              lineStyle: { width: 2.8, color: '#f59e0b' },
+              areaStyle: {
+                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                  { offset: 0, color: 'rgba(245, 158, 11, 0.22)' },
+                  { offset: 1, color: 'rgba(245, 158, 11, 0.0)' }
+                ])
+              },
+              markLine: {
+                silent: true,
+                symbol: 'none',
+                data: [
+                  {
+                    yAxis: 3.0,
+                    lineStyle: { color: '#f43f5e', type: 'dashed', width: 1.5 },
+                    label: { formatter: '估值高压红线 3.0%', color: '#f43f5e', fontSize: 10, position: 'insideEndTop' }
+                  },
+                  {
+                    yAxis: 2.5,
+                    lineStyle: { color: '#f59e0b', type: 'dotted', width: 1.2 },
+                    label: { formatter: '估值承压线 2.5%', color: '#f59e0b', fontSize: 10, position: 'insideStartTop' }
+                  }
+                ]
+              },
+              data: rows.map(r => r.real10y)
+            },
+            {
+              name: '债市心跳 MOVE',
+              type: 'line',
+              yAxisIndex: 1,
+              smooth: true,
+              showSymbol: false,
+              connectNulls: true,
+              lineStyle: { width: 1.8, type: 'dashed', color: '#38bdf8' },
+              data: rows.map(r => r.move)
+            }
+          ]
+        }, true);
+      } else {
+        $('c3-read').textContent = '读图：紫线低于 4.5% 红虚线=信贷安全（右上可切看 10年实际利率重力线）';
+        charts.credit.setOption({
+          tooltip: {
+            ...baseTooltip(),
+            formatter: (params) => {
+              const r = rows[params[0].dataIndex];
+              return `<b>${r.d}</b><br/>烂公司违约保费 (HY)：<b>${r.hy != null ? r.hy + '%' : '—'}</b>（4.5%以上高危）<br/>10年实际利率 (真利息)：<b>${r.real10y != null ? r.real10y + '%' : '—'}</b><br/>债市心跳 (MOVE)：<b>${r.move != null ? r.move : '—'}</b>`;
+            }
+          },
+          legend: {
+            top: 0, right: 0, itemWidth: 12, itemHeight: 8,
+            textStyle: { color: textDim, fontSize: 11 },
+            data: ['违约保费 HY(%)', '债市心跳 MOVE']
+          },
+          grid: { left: 44, right: 44, top: 32, bottom: 26 },
+          xAxis: baseAxis(dates),
+          yAxis: [
+            {
+              type: 'value',
+              min: (v) => Math.min(2.3, Math.floor((v.min - 0.2) * 10) / 10),
+              max: (v) => Math.max(4.8, Math.ceil((v.max + 0.3) * 10) / 10),
+              splitLine: { lineStyle: { color: gridLine } },
+              axisLabel: { color: textDim, fontSize: 11, formatter: '{value}%' }
+            },
+            {
+              type: 'value',
+              min: (v) => Math.max(50, Math.floor((v.min || 70) - 15)),
+              max: (v) => Math.max(130, Math.ceil((v.max || 110) + 15)),
+              splitLine: { show: false },
+              axisLabel: { color: textDim, fontSize: 11 }
+            }
+          ],
+          series: [
+            {
+              name: '违约保费 HY(%)',
+              type: 'line',
+              yAxisIndex: 0,
+              smooth: true,
+              showSymbol: false,
+              connectNulls: true,
+              lineStyle: { width: 2.8, color: '#a78bfa' },
+              areaStyle: {
+                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                  { offset: 0, color: 'rgba(167, 139, 250, 0.22)' },
+                  { offset: 1, color: 'rgba(167, 139, 250, 0.0)' }
+                ])
+              },
+              markLine: {
+                silent: true,
+                symbol: 'none',
+                data: [{
+                  yAxis: 4.5,
+                  lineStyle: { color: '#f43f5e', type: 'dashed', width: 1.5 },
+                  label: { formatter: '信贷爆雷红线 4.5%', color: '#f43f5e', fontSize: 10, position: 'insideEndTop' }
+                }]
+              },
+              data: rows.map(r => r.hy)
+            },
+            {
+              name: '债市心跳 MOVE',
+              type: 'line',
+              yAxisIndex: 1,
+              smooth: true,
+              showSymbol: false,
+              connectNulls: true,
+              lineStyle: { width: 1.8, type: 'dashed', color: '#38bdf8' },
+              data: rows.map(r => r.move)
+            }
+          ]
+        }, true);
+      }
 
       charts.market.setOption({
         tooltip: {
@@ -1179,6 +1447,17 @@
       btn.classList.add('active');
       currentDays = Number(btn.dataset.days);
       renderCharts();
+    });
+
+    document.querySelectorAll('.mini-seg').forEach(seg => {
+      seg.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-mode]');
+        if (!btn) return;
+        seg.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        cardModes[seg.dataset.card] = btn.dataset.mode;
+        renderCharts();
+      });
     });
 
     window.addEventListener('DOMContentLoaded', async () => {

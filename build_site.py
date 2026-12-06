@@ -215,11 +215,15 @@ def build_series(snap: dict, history: list) -> dict:
         "net_T": None,
         "d30_B": None,
         "tga_B": None,
+        "wresbal_T": None,
         "sofr_iorb": None,
         "sofr_effr": None,
+        "sofr_tgcr": None,
         "sofr": None,
         "effr": None,
+        "tgcr": None,
         "hy": None,
+        "real10y": None,
         "move": None,
         "vix": None,
         "jpy": None,
@@ -242,6 +246,8 @@ def build_series(snap: dict, history: list) -> dict:
 
         if ar.get("tga_B") is not None:
             last["tga_B"] = round(float(ar["tga_B"]), 1)
+        if ar.get("wresbal_T") is not None:
+            last["wresbal_T"] = round(float(ar["wresbal_T"]), 3)
 
         if ar.get("sofr_iorb") is not None:
             last["sofr_iorb"] = round(float(ar["sofr_iorb"]), 1)
@@ -250,15 +256,22 @@ def build_series(snap: dict, history: list) -> dict:
 
         if ar.get("sofr_effr") is not None:
             last["sofr_effr"] = round(float(ar["sofr_effr"]), 1)
+        if ar.get("sofr_tgcr") is not None:
+            last["sofr_tgcr"] = round(float(ar["sofr_tgcr"]), 1)
         if ar.get("sofr") is not None:
             last["sofr"] = round(float(ar["sofr"]), 2)
         if ar.get("effr") is not None:
             last["effr"] = round(float(ar["effr"]), 2)
+        if ar.get("tgcr") is not None:
+            last["tgcr"] = round(float(ar["tgcr"]), 2)
 
         if br.get("hy") is not None:
             last["hy"] = round(float(br["hy"]), 2)
         elif hr.get("hy_oas") is not None:
             last["hy"] = round(float(hr["hy_oas"]), 2)
+
+        if br.get("real10y") is not None:
+            last["real10y"] = round(float(br["real10y"]), 2)
 
         if br.get("move") is not None:
             last["move"] = round(float(br["move"]), 2)
@@ -276,12 +289,16 @@ def build_series(snap: dict, history: list) -> dict:
             "net_T": last["net_T"],
             "d30_B": last["d30_B"],
             "tga_B": last["tga_B"],
+            "wresbal_T": last["wresbal_T"] if last["wresbal_T"] is not None else s.get("wresbal_T"),
             "sofr_iorb": last["sofr_iorb"],
             "sofr_effr": last["sofr_effr"],
+            "sofr_tgcr": last["sofr_tgcr"],
             "sofr": last["sofr"],
             "effr": last["effr"],
+            "tgcr": last["tgcr"],
             "srf_B": round(float(ar.get("srf_B") or 0.0), 2),
             "hy": last["hy"],
+            "real10y": last["real10y"] if last["real10y"] is not None else s.get("real10y_pct"),
             "move": last["move"],
             "vix": last["vix"],
             "jpy": last["jpy"] if last["jpy"] is not None else s.get("usdjpy"),

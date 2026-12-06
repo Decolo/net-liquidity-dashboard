@@ -137,7 +137,9 @@ def build_snapshot() -> Dict[str, Any]:
             else None
         ),
         "move": s("MOVE"),
+        "real10y_pct": s("DFII10"),
         "sofr_minus_effr_bp": a.get("sofr_minus_effr_bp"),
+        "sofr_minus_tgcr_bp": a.get("sofr_minus_tgcr_bp"),
         "srf_latest_B": a.get("srf_latest_B"),
         "srf_5d_cum_B": a.get("srf_5d_cum_B"),
     }
