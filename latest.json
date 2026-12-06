@@ -5,7 +5,7 @@
   "tga_T": 0.963,
   "rrp_T": 0.001,
   "delta_30d_T": -0.027,
-  "updated_utc": "2026-12-06 09:18 UTC",
+  "updated_utc": "2026-12-06 09:21 UTC",
   "notes": {
     "net_liquidity": "Market proxy: WALCL - TGA - RRP (not official Fed series)",
     "units": "WALCL/TGA FRED millions; RRP billions; WRESBAL millions \u2192 T as noted",
@@ -23,6 +23,8 @@
   "sofr_minus_iorb_bp_5d_ago": 5.0,
   "effr_pct": 3.89,
   "sofr_minus_effr_bp": 4.0,
+  "tgcr_pct": 3.91,
+  "sofr_minus_tgcr_bp": 2.0,
   "srf_as_of": "2026-12-04",
   "srf_latest_B": 0.0,
   "srf_5d_cum_B": 79.29
