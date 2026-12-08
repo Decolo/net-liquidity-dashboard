@@ -311,11 +311,66 @@ def build_series(snap: dict, history: list) -> dict:
     }, ROOT)
 
 
+# ── Staleness (make silent source failures visible) ──────────────────────
+
+# 各层数据源发布节奏不同，超过这个天数没更新就视为停更
+STALE_LIMITS_DAYS = {
+    "a": 7,         # Fed H.4.1 周四发布
+    "bc": 7,
+    "h8": 10,       # H.8 周五发布
+    "buybacks": 7,
+    "breadth": 7,
+    "lev_etf": 7,
+    "bond": 14,
+    "finra": 60,    # 月度
+    "ici": 21,      # 周度
+}
+
+LAYER_LABELS_ZH = {
+    "a": "A层 央行净流动性",
+    "bc": "B/C层 信用与融资",
+    "h8": "H.8 银行信贷",
+    "buybacks": "企业回购",
+    "breadth": "市场宽度",
+    "lev_etf": "杠杆 ETF",
+    "bond": "科技债发行",
+    "finra": "FINRA 融资余额",
+    "ici": "ICI 基金流",
+}
+
+
+def stale_layers(snap: dict, now: Optional[datetime] = None) -> list:
+    """超过发布节奏上限的数据层。job 失败时 workflow 仍会成功（continue-on-error），
+    这里把"悄悄停更"变成页面上看得见的提示和 CI 告警。"""
+    now = now or datetime.now(timezone.utc)
+    out = []
+    for key, limit in STALE_LIMITS_DAYS.items():
+        layer = (snap.get("layers") or {}).get(key) or {}
+        ts = layer.get("updated_utc")
+        if not isinstance(ts, str):
+            continue
+        try:
+            ts_dt = datetime.strptime(ts, "%Y-%m-%d %H:%M UTC").replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        days = (now - ts_dt).days
+        if days > limit:
+            out.append({
+                "layer": key,
+                "label": LAYER_LABELS_ZH.get(key, key),
+                "updated_utc": ts,
+                "days": days,
+                "limit_days": limit,
+            })
+    return out
+
+
 # ── Site writer ──────────────────────────────────────────────────────────
 
 def write_site(site_dir: Path = SITE) -> dict:
     """Assemble the full static site. Returns the brief for inspection."""
     snap = site_snapshot()
+    snap["stale_layers"] = stale_layers(snap)
     rating = voice.rate((snap.get("regime") or {}).get("states") or {},
                         (snap.get("regime") or {}).get("flags") or [])
     record = history_record(snap, rating)
@@ -349,6 +404,13 @@ def main() -> int:
     brief = write_site()
     print(f"site/ written — rating {brief['rating']} · {brief['headline']}")
     print(f"history_days={brief['history_days']}  as_of={brief['as_of']}")
+    snap_path = SITE / "snapshot.json"
+    try:
+        stale = json.loads(snap_path.read_text(encoding="utf-8")).get("stale_layers") or []
+    except (OSError, json.JSONDecodeError):
+        stale = []
+    for s in stale:
+        print(f"STALE {s['layer']}: {s['label']} 停在 {s['updated_utc']}（{s['days']} 天 > 上限 {s['limit_days']} 天）")
     return 0
 
 

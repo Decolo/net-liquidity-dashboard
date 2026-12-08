@@ -80,6 +80,25 @@ jobs:
         if: always()
         run: python build_site.py
 
+      # Jobs run with continue-on-error so one bad source never blocks the
+      # site update. That also means a dead source stays invisible — surface
+      # it here as a warning annotation.
+      - name: Flag stale layers
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          p = pathlib.Path('site/snapshot.json')
+          if not p.exists():
+              print('site/snapshot.json missing — skip')
+              raise SystemExit(0)
+          stale = json.loads(p.read_text(encoding='utf-8')).get('stale_layers') or []
+          if not stale:
+              print('all layers within cadence')
+          for s in stale:
+              print(f"::warning title=数据层停更::{s['label']} 停在 {s['updated_utc']}（{s['days']} 天，上限 {s['limit_days']} 天）")
+          PY
+
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"

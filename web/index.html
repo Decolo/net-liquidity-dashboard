@@ -462,6 +462,16 @@
     }
     table.mini-table th { color: var(--text-dim); font-weight: 600; font-size: 0.74rem; }
     .err-msg { color: var(--red); font-size: 0.84rem; }
+    .stale-banner {
+      margin: 12px 0 0;
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: var(--text);
+      background: rgba(217, 119, 6, 0.12);
+      border: 1px solid rgba(217, 119, 6, 0.38);
+    }
   </style>
 </head>
 <body>
@@ -518,6 +528,8 @@
         </div>
       </div>
     </section>
+
+    <div id="stale-banner" class="stale-banner" hidden></div>
 
     <div class="grid">
       <article class="card" id="card-1">
@@ -729,6 +741,16 @@
         textStyle: { color: cssVar('--text'), fontSize: 12 },
         axisPointer: { type: 'cross', lineStyle: { color: cssVar('--text-dim'), type: 'dashed' } }
       };
+    }
+
+    function renderStale(snap) {
+      const el = $('stale-banner');
+      if (!el) return;
+      const list = (snap && snap.stale_layers) || [];
+      if (!list.length) { el.hidden = true; el.innerHTML = ''; return; }
+      const items = list.map(x => `${x.label}（停在 ${x.updated_utc}，已 ${x.days} 天）`).join('；');
+      el.hidden = false;
+      el.innerHTML = `⚠️ 以下数据层已停更，相关数字只能当历史参考：${items}`;
     }
 
     function populateSummary(snap, brief) {
@@ -1402,6 +1424,7 @@
         SERIES_ROWS = Array.isArray(series.rows) ? series.rows : [];
 
         populateSummary(snap, brief);
+        renderStale(snap);
         renderCharts();
       } catch (err) {
         $('hero-verdict').innerHTML = `<span class="err-msg">数据加载失败：${err.message || err}</span>`;
