@@ -11,9 +11,6 @@
   "session": [
     "holdings_liquidity_snapshot.py"
   ],
-  "weekly": [
-    "update_ici_flows.py"
-  ],
   "monthly": [
     "update_finra_margin.py"
   ],

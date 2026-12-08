@@ -660,10 +660,10 @@
           <div class="slow-desc" id="s-lev-desc">衡量短线赌性热度；急剧缩水通常代表交易盘认输离场。</div>
         </div>
         <div class="slow-card">
-          <div class="slow-name">基金搬钱与大厂发债（ICI 周流向 / SEC）</div>
+          <div class="slow-name">大厂发债（SEC）</div>
           <div class="slow-num" id="s-flow">—</div>
           <div class="bar-track"><div class="bar-fill" id="s-flow-bar" style="width:50%;background:var(--purple)"></div></div>
-          <div class="slow-desc" id="s-flow-desc">看共同基金+ETF 净流向，及科技大厂借债修 AI 机房披露节奏。</div>
+          <div class="slow-desc" id="s-flow-desc">看科技大厂借债修 AI 机房的披露节奏。</div>
         </div>
       </div>
 
@@ -758,7 +758,6 @@
       const a = (snap && snap.layers && snap.layers.a) || {};
       const bc = (snap && snap.layers && snap.layers.bc) || {};
       const finra = (snap && snap.layers && snap.layers.finra) || {};
-      const ici = (snap && snap.layers && snap.layers.ici) || {};
       const lastRow = SERIES_ROWS.length ? SERIES_ROWS[SERIES_ROWS.length - 1] : {};
 
       const rating = (brief && brief.rating) || 'yellow';
@@ -876,10 +875,8 @@
 
       $('s-lev').textContent = s.lev_etf_total_aum_B != null ? `${fmt(s.lev_etf_total_aum_B, 1)} 十亿$` : '—';
 
-      const iciWk = ici.latest_week && ici.latest_week.combined_mf_and_etf;
-      const iciB = s.ici_combined_equity_weekly_mn != null ? (s.ici_combined_equity_weekly_mn / 1000.0) : null;
-      $('s-flow').textContent = iciB != null ? `${iciB >= 0 ? '+' : ''}${fmt(iciB, 1)} 十亿$/周` : `${s.bond_hits_180d ?? '—'} 份发债文件`;
-      $('s-flow-desc').textContent = `股票基金+ETF 周净流向（截至 ${(iciWk && iciWk.date) || '—'}）· 近半年科技大厂发债文件 ${s.bond_hits_180d ?? '—'} 份。`;
+      $('s-flow').textContent = `${s.bond_hits_180d ?? '—'} 份发债文件`;
+      $('s-flow-desc').textContent = `近半年科技大厂发债文件 ${s.bond_hits_180d ?? '—'} 份。`;
 
       // Optional local holdings (server mode only)
       const h = snap && snap.layers && snap.layers.holdings;

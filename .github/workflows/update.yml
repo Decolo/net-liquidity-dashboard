@@ -4,9 +4,8 @@ on:
   schedule:
     # 22:00 UTC Mon–Fri — after the Fed H.4.1 release window (Thursdays ~16:30 ET / 21:30 UTC; weekends skipped)
     - cron: "0 22 * * 1-5"
-    # Monday + 1st-of-month markers; buckets are resolved by date below, not
-    # by which cron fired (same-slot crons get deduped by GitHub).
-    - cron: "0 22 * * 1"
+    # 1st-of-month marker; bucket is resolved by date below, not by which
+    # cron fired (same-slot crons get deduped by GitHub).
     - cron: "0 22 1 * *"
   workflow_dispatch:
     inputs:
@@ -15,7 +14,7 @@ on:
         required: false
         default: "none"
         type: choice
-        options: [none, weekly, monthly, all]
+        options: [none, monthly, all]
 
 permissions:
   contents: read # top-level minimal; elevated per-job
@@ -51,10 +50,8 @@ jobs:
           {
             if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
               b="${{ github.event.inputs.bucket }}"
-              { [ "$b" = "weekly" ] || [ "$b" = "all" ]; } && echo "weekly=true" || echo "weekly=false"
               { [ "$b" = "monthly" ] || [ "$b" = "all" ]; } && echo "monthly=true" || echo "monthly=false"
             else
-              [ "$(date -u +%u)" = "1" ] && echo "weekly=true" || echo "weekly=false"
               [ "$(date -u +%d)" = "01" ] && echo "monthly=true" || echo "monthly=false"
             fi
           } >> "$GITHUB_OUTPUT"
@@ -65,11 +62,6 @@ jobs:
       - name: Run daily bucket
         continue-on-error: true
         run: python run_jobs.py daily
-
-      - name: Run weekly bucket (Mondays / dispatch)
-        if: steps.buckets.outputs.weekly == 'true'
-        continue-on-error: true
-        run: python run_jobs.py weekly
 
       - name: Run monthly bucket (1st / dispatch)
         if: steps.buckets.outputs.monthly == 'true'

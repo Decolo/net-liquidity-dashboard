@@ -11,9 +11,9 @@ Endpoints:
   GET /api/health
   GET /api/snapshot     merged A/B/C + slow layers (agent-friendly)
   GET /api/regime       heuristic regime labels (QT/QE, rates, funding)
-  GET /api/a | /bc | /h8 | /buybacks | /breadth | /finra | /ici | /bond | /holdings
+  GET /api/a | /bc | /h8 | /buybacks | /breadth | /finra | /bond | /holdings
   GET /api/report       plain-text analysis skeleton
-  POST /api/refresh?bucket=daily|weekly|monthly|session|all
+  POST /api/refresh?bucket=daily|monthly|session|all
   GET /charts/<file>    PNG charts
   GET /static/...       dashboard assets if any
 """
@@ -44,7 +44,6 @@ JSON_FILES = {
     "buybacks": ROOT / "latest_buybacks.json",
     "breadth": ROOT / "latest_breadth.json",
     "finra": ROOT / "latest_finra_margin.json",
-    "ici": ROOT / "latest_ici_flows.json",
     "bond": ROOT / "latest_bond_issuance.json",
     "lev_etf": ROOT / "latest_lev_etf.json",
     "holdings": ROOT / "latest_holdings_liq.json",
@@ -92,11 +91,6 @@ def build_snapshot() -> Dict[str, Any]:
             if isinstance(layers.get("h8"), dict)
             else None
         ),
-        "ici_combined_equity_weekly_mn": (
-            ((layers.get("ici") or {}).get("latest_week") or {}).get("combined_mf_and_etf") or {}
-        ).get("equity_mn")
-        if isinstance(layers.get("ici"), dict)
-        else None,
         "bond_hits_180d": (layers.get("bond") or {}).get("count_in_window") if isinstance(layers.get("bond"), dict) else None,
         "buyback_ratio_chg_60d_pct": (
             ((layers.get("buybacks") or {}).get("daily_proxy") or {}).get("chg_60d_pct")
@@ -229,7 +223,6 @@ def build_report() -> str:
         "",
         "[B slow]",
         f"  FINRA margin debt  {s.get('margin_debt_T')} T",
-        f"  ICI comb. equity weekly (mn)  {s.get('ici_combined_equity_weekly_mn')}",
         f"  SEC debt-form hits (window)   {s.get('bond_hits_180d')}",
         "",
         f"Regime: {' · '.join(f'{k}={v}' for k, v in (snap.get('regime') or {}).get('states', {}).items()) or '(unknown)'}",

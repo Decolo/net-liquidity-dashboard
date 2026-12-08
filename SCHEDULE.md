@@ -25,7 +25,6 @@ pip install -r requirements.txt
 | `update_breadth.py` | C market breadth (sector ETFs, MAs) | daily | `latest_breadth.json`, chart |
 | `holdings_liquidity_snapshot.py` | C holdings micro (Longbridge) | session / on demand | `latest_holdings_liq.json` |
 | `update_finra_margin.py` | B market margin debt | monthly | `latest_finra_margin.json` |
-| `update_ici_flows.py` | B fund/ETF flows | weekly | `latest_ici_flows.json` |
 | `update_bond_issuance.py` | B tech debt SEC forms | daily / 2–3d | `latest_bond_issuance.json` |
 | `run_jobs.py` | bucket runner (config: `jobs.json`) | — | runs above |
 | `regime.py` | regime flags (pure compute, no fetch) | on snapshot | injected into `/api/snapshot` |
@@ -39,9 +38,6 @@ Activate venv inside each line or use full path to venv python.
 ```cron
 # Daily ~08:30 local — A + B/C FRED + SEC debt poll
 30 8 * * 1-5  cd /Users/decolo/net-liquidity-dashboard && .venv/bin/python run_jobs.py daily >> logs/daily.log 2>&1
-
-# Weekly Fri 18:00 — ICI flows (release often mid/late week)
-0 18 * * 5  cd /Users/decolo/net-liquidity-dashboard && .venv/bin/python run_jobs.py weekly >> logs/weekly.log 2>&1
 
 # Monthly 25th 10:00 — FINRA margin (publishes ~3rd week after month-end; 25th is safe recheck)
 0 10 25 * *  cd /Users/decolo/net-liquidity-dashboard && .venv/bin/python run_jobs.py monthly >> logs/monthly.log 2>&1
@@ -57,7 +53,6 @@ Create log dir once: `mkdir -p ~/net-liquidity-dashboard/logs`
 ```bash
 source .venv/bin/activate
 python run_jobs.py daily
-python run_jobs.py weekly
 python run_jobs.py monthly
 python run_jobs.py session
 python run_jobs.py all
@@ -75,12 +70,15 @@ python server.py
 
 ## Not daily observation
 
-FINRA / ICI / bond SEC feed are **enhancements**:
+FINRA / bond SEC feed are **enhancements**:
 - FINRA = monthly leverage stock
-- ICI = weekly fund pipe
 - Bond = event proxy for CSP capital markets docs
 
 Core daily still: `update.py` + `update_bc.py`.
+
+## Removed: ICI fund flows（2026-12-08）
+ici.org 整站被 Akamai 拦（403），`update_ici_flows.py` 从 2026-07 起每周静默失败。
+已从 jobs / workflow / 页面 / snapshot 中移除；如需恢复，先找到可用的数据镜像。
 
 ---
 
@@ -88,7 +86,6 @@ Core daily still: `update.py` + `update_bc.py`.
 
 GitHub Actions（update.yml）现在负责：
 - **daily** bucket：每天 22:00 UTC
-- **weekly** bucket：每周一 22:00 UTC（date 派生，非 cron 字符串匹配）
 - **monthly** bucket：每月 1 日 22:00 UTC
 - 构建 `site/` → commit 数据回仓库 → 部署 GitHub Pages
 

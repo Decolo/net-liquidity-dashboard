@@ -66,6 +66,7 @@ def site_snapshot() -> dict:
     layers = snap.get("layers")
     if isinstance(layers, dict):
         layers.pop("holdings", None)
+        layers.pop("ici", None)
     return sanitize(snap, ROOT)
 
 
@@ -323,7 +324,6 @@ STALE_LIMITS_DAYS = {
     "lev_etf": 7,
     "bond": 14,
     "finra": 60,    # 月度
-    "ici": 21,      # 周度
 }
 
 LAYER_LABELS_ZH = {
@@ -335,7 +335,6 @@ LAYER_LABELS_ZH = {
     "lev_etf": "杠杆 ETF",
     "bond": "科技债发行",
     "finra": "FINRA 融资余额",
-    "ici": "ICI 基金流",
 }
 
 
