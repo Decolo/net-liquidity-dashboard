@@ -2,7 +2,6 @@
 
 B (auto slice):
   - Credit: HY OAS (BAMLH0A0HYM2)
-  - Carry proxy: USDJPY (DEXJPUS)
   - Dollar: broad index (DTWEXBGS)
   - Curve: 10Y-2Y (T10Y2Y)
   - Funding stress: CP−bill spreads (DCPF3M/DCPN3M vs DTB3),
@@ -58,7 +57,6 @@ SERIES = {
     "BAMLH0A0HYM2": {"name": "HY OAS (ICE BofA)", "unit": "pct", "layer": "B-credit"},
     "BAMLC0A0CM": {"name": "IG OAS (ICE BofA)", "unit": "pct", "layer": "B-credit"},
     "VIXCLS": {"name": "VIX", "unit": "index", "layer": "C-vol"},
-    "DEXJPUS": {"name": "USD/JPY", "unit": "fx", "layer": "B-carry"},
     "DTWEXBGS": {"name": "Broad USD (DTWEXBGS)", "unit": "index", "layer": "B-dollar"},
     "T10Y2Y": {"name": "10Y-2Y curve", "unit": "pct", "layer": "B-curve"},
     "DFII10": {"name": "10Y real interest rate (TIPS)", "unit": "pct", "layer": "B-real-rate"},
@@ -114,8 +112,8 @@ def styled_ax(ax: plt.Axes) -> None:
 
 
 def plot_bc_panel(data: dict[str, pd.Series]) -> Path:
-    order = ["BAMLH0A0HYM2", "VIXCLS", "DEXJPUS", "DTWEXBGS", "T10Y2Y"]
-    colors = ["#f85149", "#a371f7", "#58a6ff", "#3fb950", "#f0b429"]
+    order = ["BAMLH0A0HYM2", "VIXCLS", "DTWEXBGS", "T10Y2Y"]
+    colors = ["#f85149", "#a371f7", "#3fb950", "#f0b429"]
     fig, axes = plt.subplots(len(order), 1, figsize=(12, 11), sharex=True)
     fig.patch.set_facecolor(BG)
 
@@ -252,7 +250,6 @@ def write_status(
             "BAMLH0A0HYM2": "HY spread wider = credit tighter (B leverage pipe)",
             "BAMLC0A0CM": "IG spread wider = investment-grade stress (corporate bond pipe)",
             "VIXCLS": "Higher vol = C-layer mechanical de-risk risk up",
-            "DEXJPUS": "JPY strength (USDJPY down) = yen-carry stress proxy",
             "DTWEXBGS": "Broad dollar; NOT bank reserves (see A-layer)",
             "T10Y2Y": "Curve; context for risk appetite / growth pricing",
             "T10YIE": "10Y breakeven inflation = market inflation expectations; rising = long-end pressure",
@@ -322,16 +319,11 @@ def write_status(
     # Simple joint flags (heuristic only)
     hy = data["BAMLH0A0HYM2"].dropna()
     vix = data["VIXCLS"].dropna()
-    usdjpy = data["DEXJPUS"].dropna()
     flags = []
     if not hy.empty and float(hy.iloc[-1]) >= 4.5:
         flags.append("HY_OAS_elevated_ge_4.5")
     if not vix.empty and float(vix.iloc[-1]) >= 25:
         flags.append("VIX_ge_25")
-    if len(usdjpy) > 5:
-        d5 = float(usdjpy.iloc[-1] - usdjpy.iloc[-6])
-        if d5 <= -2.0:
-            flags.append("USDJPY_down_ge_2_in_5d_yen_strength")
     fin_sp = spreads.get("fin_cp_bill_bp")
     if fin_sp is not None and not fin_sp.dropna().empty and float(fin_sp.dropna().iloc[-1]) >= 30:
         flags.append("fin_CP_spread_ge_30bp_funding_stress")
@@ -361,10 +353,9 @@ def write_status(
     ig_s = data["BAMLC0A0CM"].dropna()
     real_s = data["DFII10"].dropna() if "DFII10" in data else pd.Series(dtype=float)
     vix_s = data["VIXCLS"].dropna()
-    jpy_s = data["DEXJPUS"].dropna()
     mv_s = move.dropna() if move is not None else pd.Series(dtype=float)
 
-    bc_idx = hy_s.index.union(vix_s.index).union(jpy_s.index)
+    bc_idx = hy_s.index.union(vix_s.index)
     if not real_s.empty:
         bc_idx = bc_idx.union(real_s.index)
     if not mv_s.empty:
@@ -375,7 +366,6 @@ def write_status(
     ig_re = ig_s.reindex(bc_idx).ffill()
     real_re = real_s.reindex(bc_idx).ffill() if not real_s.empty else pd.Series(index=bc_idx, dtype=float)
     vix_re = vix_s.reindex(bc_idx).ffill()
-    jpy_re = jpy_s.reindex(bc_idx).ffill()
     mv_re = mv_s.reindex(bc_idx).ffill() if not mv_s.empty else pd.Series(index=bc_idx, dtype=float)
 
     bc_rows = []
@@ -386,7 +376,6 @@ def write_status(
             "ig": None if pd.isna(ig_re.loc[ts]) else round(float(ig_re.loc[ts]), 2),
             "real10y": None if pd.isna(real_re.loc[ts]) else round(float(real_re.loc[ts]), 2),
             "vix": None if pd.isna(vix_re.loc[ts]) else round(float(vix_re.loc[ts]), 2),
-            "jpy": None if pd.isna(jpy_re.loc[ts]) else round(float(jpy_re.loc[ts]), 2),
             "move": None if pd.isna(mv_re.loc[ts]) else round(float(mv_re.loc[ts]), 2),
         })
     data_dir = ROOT / "data"

@@ -28,6 +28,7 @@ SERIES = {
     "IORB": "Interest on Reserve Balances",
     "EFFR": "Effective Federal Funds Rate",
     "WRESBAL": "Reserve Balances",
+    "GDP": "Nominal GDP (quarterly, SAAR)",
 }
 NYFED_REPO_URL = "https://markets.newyorkfed.org/api/rp/repo/all/results/last/90.json"
 START = "2020-01-01"
@@ -293,6 +294,7 @@ def write_status(
     tgcr: pd.Series | None = None,
     wresbal: pd.Series | None = None,
     srf_by_day: dict[str, float] | None = None,
+    gdp: pd.Series | None = None,
 ) -> None:
     json_mod = __import__("json")
     walcl_t = walcl / 1_000_000
@@ -324,6 +326,14 @@ def write_status(
         # WRESBAL: millions of USD (week average / similar to reserves)
         latest["wresbal_T"] = round(float(wresbal.iloc[-1]) / 1_000_000, 3)
         latest["wresbal_as_of"] = wresbal.index[-1].strftime("%Y-%m-%d")
+        if gdp is not None and not gdp.empty:
+            # 准备金 / 名义 GDP：固定 2.8T 红线会被名义增长漂移，比例口径更稳
+            gdp_T = float(gdp.iloc[-1]) / 1000.0  # FRED GDP = billions SAAR
+            latest["gdp_T"] = round(gdp_T, 2)
+            latest["gdp_as_of"] = gdp.index[-1].strftime("%Y-%m-%d")
+            latest["wresbal_pct_gdp"] = round(
+                float(wresbal.iloc[-1]) / 1_000_000 / gdp_T * 100, 2
+            )
 
     # Regime inputs (consumed by regime.py — keep field names stable)
     walcl_chg = _chg_days(walcl, 30)  # millions
@@ -352,6 +362,13 @@ def write_status(
                 s5 = float(sofr.loc[both[-6]])
                 i5 = float(iorb.loc[both[-6]])
                 latest["sofr_minus_iorb_bp_5d_ago"] = round((s5 - i5) * 100.0, 2)
+            if len(both) >= 5:
+                # 单日值噪音大（近30日区间 -2~+13bp），判定用 5 日均值
+                vals = [
+                    (float(sofr.loc[d]) - float(iorb.loc[d])) * 100.0
+                    for d in both[-5:]
+                ]
+                latest["sofr_minus_iorb_bp_5d_avg"] = round(sum(vals) / len(vals), 2)
 
     if sofr is not None and effr is not None and not sofr.empty and not effr.empty:
         both_se = sofr.dropna().index.intersection(effr.dropna().index)
@@ -446,6 +463,11 @@ def main() -> int:
         print(f"  (TGCR fetch skipped: {exc})")
         tgcr = pd.Series(dtype=float)
     wresbal = fetch_fred("WRESBAL")
+    try:
+        gdp = fetch_fred("GDP")
+    except Exception as exc:
+        print(f"  (GDP fetch skipped: {exc})")
+        gdp = pd.Series(dtype=float)
     srf_by_day = fetch_nyfed_srf()
     print(f"  SOFR:      {len(sofr):>5} pts, latest {sofr.index[-1].date()}  {sofr.iloc[-1]:.2f}%")
     print(f"  IORB:      {len(iorb):>5} pts, latest {iorb.index[-1].date()}  {iorb.iloc[-1]:.2f}%")
@@ -473,7 +495,7 @@ def main() -> int:
     print(f"  wrote {p2}")
     print(f"  wrote {p3}")
 
-    write_status(walcl, tga, rrp, sofr=sofr, iorb=iorb, effr=effr, tgcr=tgcr, wresbal=wresbal, srf_by_day=srf_by_day)
+    write_status(walcl, tga, rrp, sofr=sofr, iorb=iorb, effr=effr, tgcr=tgcr, wresbal=wresbal, srf_by_day=srf_by_day, gdp=gdp)
     print("Wrote latest.json + data/a_series_180d.json")
     return 0
 

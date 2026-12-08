@@ -462,6 +462,7 @@
     }
     table.mini-table th { color: var(--text-dim); font-weight: 600; font-size: 0.74rem; }
     .err-msg { color: var(--red); font-size: 0.84rem; }
+    .rating-note { margin-left: 8px; font-size: 0.72rem; color: var(--text-dim); }
     .stale-banner {
       margin: 12px 0 0;
       padding: 9px 13px;
@@ -500,6 +501,7 @@
       <div class="hero-main">
         <div class="hero-left">
           <span class="badge amber" id="hero-badge">加载中…</span>
+          <span class="rating-note">提示：按经验阈值判定，非模型评分</span>
           <div class="verdict" id="hero-verdict">正在读取最新美元流动性数据…</div>
         </div>
         <div class="asof" id="asof-txt">—</div>
@@ -522,7 +524,7 @@
           <div class="pipe-sub" id="p3-sub">—</div>
         </div>
         <div class="pipe-step" onclick="jumpCard('card-4')">
-          <div class="pipe-top"><span>④ 股市心率与外资</span><span class="dot-sm amber" id="p4-dot"></span></div>
+          <div class="pipe-top"><span>④ 风险偏好</span><span class="dot-sm amber" id="p4-dot"></span></div>
           <div class="pipe-val" id="p4-val">—</div>
           <div class="pipe-sub" id="p4-sub">—</div>
         </div>
@@ -553,7 +555,7 @@
         <div class="analogy" id="c1-analogy">看央行总资产减去政府水库与逆回购后的可用活水变化。</div>
         <div class="chart-box" id="chart-water"></div>
         <div class="how-read">
-          <span id="c1-read">读图：蓝线看总水位；绿柱=放水，红柱=抽水（可点右上切看 2.8T 准备金红线）</span>
+          <span id="c1-read">读图：蓝线看总水位；绿柱=放水，红柱=抽水（可点右上切看 2.8T 准备金经验红线）</span>
           <span id="c1-date">数据日：—</span>
         </div>
       </article>
@@ -605,7 +607,7 @@
         <div class="analogy" id="c3-analogy">看差公司违约保费和扣通胀后的真实利率，区分“企业爆雷”与“估值受压”。</div>
         <div class="chart-box" id="chart-credit"></div>
         <div class="how-read">
-          <span id="c3-read">读图：紫线低于 4.5% 红虚线=信贷安全（右上可切看 10年实际利率重力线）</span>
+          <span id="c3-read">读图：紫线低于 4.5% 红虚线=信贷安全（经验阈值；右上可切看 10年实际利率重力线）</span>
           <span id="c3-date">数据日：—</span>
         </div>
       </article>
@@ -613,8 +615,8 @@
       <article class="card" id="card-4">
         <div class="card-head">
           <div>
-            <div class="step-label">第 4 站 · 股市现场与跨国资金（B/C层）</div>
-            <div class="card-title">股市慌不慌？借日元的便宜钱跑了吗？</div>
+            <div class="step-label">第 4 站 · 风险偏好（B/C层）</div>
+            <div class="card-title">股市慌不慌？市场情绪偏热还是偏冷？</div>
           </div>
           <span class="badge amber" id="c4-badge">—</span>
         </div>
@@ -622,10 +624,10 @@
           <span class="kpi-big" id="c4-big">—</span>
           <span class="kpi-sub" id="c4-sub">—</span>
         </div>
-        <div class="analogy" id="c4-analogy">同时观察美股恐慌心率与日元汇率，防备跨国套息资金突然平仓抽水。</div>
+        <div class="analogy" id="c4-analogy">本层看风险偏好，不参与流动性结论。</div>
         <div class="chart-box" id="chart-market"></div>
         <div class="how-read">
-          <span>读图：粉线落回 20 下才算稳；冰蓝线若突然暴跌跳水=日元急涨抽水</span>
+          <span>读图：粉线落回 20 下才算稳（经验阈值）；这一站是风险偏好，不是流动性</span>
           <span id="c4-date">数据日：—</span>
         </div>
       </article>
@@ -788,10 +790,12 @@
       setDot($('p1-dot'), wTone);
       setBadge($('c1-badge'), wWord, wTone);
       $('p1-val').textContent = `${fmt(s.net_liquidity_T, 2)} 万亿$ · ${wWord}`;
-      $('p1-sub').textContent = `底水 ${fmt(wres, 2)}T (红线2.8T) · 30天${d30Yi != null ? (d30Yi >= 0 ? '+' : '') + d30Yi + '亿$' : '—'}`;
+      const wGdp = s.wresbal_pct_gdp ?? a.wresbal_pct_gdp ?? null;
+      const gdpStr = wGdp != null ? `准备金/GDP ${fmt(wGdp, 1)}%` : '准备金/GDP —';
+      $('p1-sub').textContent = `底水 ${fmt(wres, 2)}T (经验红线2.8T) · ${gdpStr} · 近30交易日${d30Yi != null ? (d30Yi >= 0 ? '+' : '') + d30Yi + '亿$' : '—'}`;
       $('c1-big').textContent = `${fmt(s.net_liquidity_T, 2)} 万亿$`;
       const tgaYi = a.tga_T != null ? Math.round(a.tga_T * 10000) : (lastRow.tga_B != null ? Math.round(lastRow.tga_B * 10) : null);
-      $('c1-sub').textContent = `银行底水(准备金) ${fmt(wres, 2)} 万亿$(红线 2.80T) · 近30天 ${d30Yi != null ? (d30Yi >= 0 ? '+' : '') + d30Yi + ' 亿$' : '—'} · TGA ${tgaYi != null ? tgaYi + ' 亿$' : '—'}`;
+      $('c1-sub').textContent = `银行底水(准备金) ${fmt(wres, 2)} 万亿$(经验红线 2.80T) · ${gdpStr} · 近30个交易日 ${d30Yi != null ? (d30Yi >= 0 ? '+' : '') + d30Yi + ' 亿$' : '—'} · TGA ${tgaYi != null ? tgaYi + ' 亿$' : '—'}`;
       $('c1-analogy').textContent = (wres != null && wres < 3.00)
         ? `比喻：总水库看着还有 ${fmt(s.net_liquidity_T, 2)} 万亿，但留在商业银行兜里的“底水”只剩 ${fmt(wres, 2)} 万亿，离 2.80 万亿露出河床红线很近了。`
         : `比喻：把央行总放水扣掉政府锁住的钱和闲钱停车场，剩下的才是银行体系真正能周转的活水。`;
@@ -799,16 +803,23 @@
 
       // Card 2 & Pipe 2: Price, SRF & Dealer Bridge Fee (SOFR-TGCR)
       const stBp = s.sofr_minus_tgcr_bp ?? lastRow.sofr_tgcr;
-      const pTone = (sofrBp != null && sofrBp >= 15) ? 'red' : ((sofrBp != null && sofrBp >= 5) || srfCum >= 10 || (stBp != null && stBp >= 5) ? 'amber' : 'green');
+      // 单日 SOFR-IORB 噪音大（近30日区间 -2~+13bp），判定一律用 5 日均值
+      const sofr5 = s.sofr_minus_iorb_bp_5d_avg ?? null;
+      const judge = sofr5 != null ? sofr5 : sofrBp;
+      const pTone = (judge != null && judge >= 15) ? 'red' : ((judge != null && judge >= 3) || srfCum >= 10 || (stBp != null && stBp >= 5) ? 'amber' : 'green');
       const pWord = pTone === 'red' ? '抢钱警报' : ((stBp != null && stBp >= 5) ? '大行堵车' : (pTone === 'amber' ? '水管偏紧' : '借钱不贵'));
       setDot($('p2-dot'), pTone);
       setBadge($('c2-badge'), pWord, pTone);
-      const bpStr = sofrBp != null ? `${sofrBp > 0 ? '+' : ''}${fmt(sofrBp, 0)} bp` : '—';
-      $('p2-val').textContent = `利差 ${bpStr} · ${pWord}`;
+      const bpStr = judge != null ? `${judge > 0 ? '+' : ''}${fmt(judge, 1)} bp` : '—';
+      $('p2-val').textContent = `5日均利差 ${bpStr} · ${pWord}`;
       $('p2-sub').textContent = `过路费 ${stBp != null ? '+' + fmt(stBp, 0) + 'bp' : '—'} · 5日急诊 ${fmt(srfCum, 1)}B$`;
       $('c2-big').textContent = bpStr;
       const seBp = s.sofr_minus_effr_bp ?? lastRow.sofr_effr;
-      $('c2-sub').textContent = `押债vs刷脸 ${seBp != null ? (seBp >= 0 ? '+' : '') + fmt(seBp, 0) + 'bp' : '—'} · 大行过路费(SOFR-TGCR) ${stBp != null ? '+' + fmt(stBp, 0) + 'bp' : '—'} · 最新急诊 ${fmt(s.srf_latest_B ?? lastRow.srf_B, 1)} 十亿$`;
+      const fnd = (bc && bc.funding) || {};
+      const cpBill = (fnd.fin_cp_bill_bp || {}).value_bp;
+      const froB = (fnd.foreign_official_rrp || {}).value_B;
+      const offshoreStr = `金融CP-国库券 ${cpBill != null ? (cpBill >= 0 ? '+' : '') + fmt(cpBill, 0) + 'bp' : '—'} · 外国官方逆回购池 ${froB != null ? fmt(froB, 0) + 'B$' : '—'}`;
+      $('c2-sub').textContent = `5日均利差(SOFR-IORB) · 单日 ${sofrBp != null ? (sofrBp > 0 ? '+' : '') + fmt(sofrBp, 0) + 'bp' : '—'} · 押债vs刷脸 ${seBp != null ? (seBp >= 0 ? '+' : '') + fmt(seBp, 0) + 'bp' : '—'} · 大行过路费(SOFR-TGCR) ${stBp != null ? '+' + fmt(stBp, 0) + 'bp' : '—'} · 最新急诊 ${fmt(s.srf_latest_B ?? lastRow.srf_B, 1)} 十亿$ · ${offshoreStr}`;
       $('c2-analogy').textContent = (stBp != null && stBp >= 4)
         ? `比喻：大行通道过路费升到 +${fmt(stBp, 0)}bp，说明大银行因月末/考核期关门惜贷（管道堵车，熬过考核日通常自愈）。`
         : (srfCum > 5
@@ -826,7 +837,7 @@
       $('p3-val').textContent = `保费 ${fmt(hy, 2)}% · ${cWord}`;
       $('p3-sub').textContent = `10年真利息 ${fmt(real10y, 2)}% · MOVE ${fmt(moveVal, 1)}`;
       $('c3-big').textContent = `${fmt(hy, 2)}%`;
-      $('c3-sub').textContent = `烂公司违约保费(HY) · 10年真利息(实际利率) ${fmt(real10y, 2)}%(红线3.0%) · 债市心跳 ${fmt(moveVal, 1)}`;
+      $('c3-sub').textContent = `烂公司违约保费(HY) · 10年真利息(实际利率) ${fmt(real10y, 2)}%(经验红线3.0%) · 债市心跳 ${fmt(moveVal, 1)}`;
       $('c3-analogy').textContent = (hy != null && hy < 4.2 && real10y != null && real10y >= 2.5)
         ? `比喻：企业违约保险不贵（未爆雷），但扣掉通胀后的10年真利息高达 ${fmt(real10y, 2)}%，像地心引力一样压制高估值科技股与黄金。`
         : ((hy != null && hy < 4.2)
@@ -835,19 +846,18 @@
       const hyDate = (bc.series && bc.series.BAMLH0A0HYM2 && bc.series.BAMLH0A0HYM2.as_of) || latestDate;
       $('c3-date').textContent = `数据日：${hyDate}`;
 
-      // Card 4 & Pipe 4: Market VIX & JPY
-      const jpyVal = lastRow.jpy ?? s.usdjpy;
+      // Card 4 & Pipe 4: Risk appetite (VIX + curve). Not a liquidity layer.
       const mTone = (vix != null && vix >= 25) ? 'red' : ((vix != null && vix >= 20) ? 'amber' : 'green');
       const mWord = mTone === 'red' ? '恐慌偏高' : (mTone === 'amber' ? '心率偏快' : '心率平稳');
       setDot($('p4-dot'), mTone);
       setBadge($('c4-badge'), mWord, mTone);
       $('p4-val').textContent = `VIX ${fmt(vix, 1)} · ${mWord}`;
-      $('p4-sub').textContent = jpyVal != null ? `美元兑日元 ${fmt(jpyVal, 1)}` : '—';
+      $('p4-sub').textContent = s.t10y2y != null ? `美债 10Y-2Y ${fmt(s.t10y2y, 2)}%` : '—';
       $('c4-big').textContent = `VIX ${fmt(vix, 1)}`;
-      $('c4-sub').textContent = `股市恐慌心率 · 美元兑日元 ${fmt(jpyVal, 1)} · 美债 10Y-2Y ${fmt(s.t10y2y, 2)}%`;
+      $('c4-sub').textContent = `股市恐慌心率 · 美债 10Y-2Y ${fmt(s.t10y2y, 2)}%`;
       $('c4-analogy').textContent = (vix != null && vix >= 20)
-        ? `比喻：股市心率高于 20 警戒线，盘面容易急涨急跌；只要日元汇率没暴跌跳水，跨国套息资金就没大规模撤退。`
-        : `比喻：股市心率低于 20 处于平静区，日元汇率平稳，外资杠杆没有异常抽水。`;
+        ? `比喻：股市心率高于 20 经验警戒线，盘面容易急涨急跌。这一站看的是风险偏好，不参与流动性结论。`
+        : `比喻：股市心率低于 20 处于平静区。这一站看的是风险偏好，不参与流动性结论。`;
       const vixDate = (bc.series && bc.series.VIXCLS && bc.series.VIXCLS.as_of) || latestDate;
       $('c4-date').textContent = `数据日：${vixDate}`;
 
@@ -1330,15 +1340,15 @@
           ...baseTooltip(),
           formatter: (params) => {
             const r = rows[params[0].dataIndex];
-            return `<b>${r.d}</b><br/>股市恐慌心率 (VIX)：<b>${r.vix ?? '—'}</b>（20警戒 / 25恐慌）<br/>美元兑日元：<b>${r.jpy ?? '—'}</b>`;
+            return `<b>${r.d}</b><br/>股市恐慌心率 (VIX)：<b>${r.vix ?? '—'}</b>（20警戒 / 25恐慌，均为经验阈值）`;
           }
         },
         legend: {
           top: 0, right: 0, itemWidth: 12, itemHeight: 8,
           textStyle: { color: textDim, fontSize: 11 },
-          data: ['恐慌心率 VIX', '美元/日元']
+          data: ['恐慌心率 VIX']
         },
-        grid: { left: 40, right: 46, top: 32, bottom: 26 },
+        grid: { left: 40, right: 24, top: 32, bottom: 26 },
         xAxis: baseAxis(dates),
         yAxis: [
           {
@@ -1346,13 +1356,6 @@
             min: 11,
             max: (v) => Math.max(30, Math.ceil((v.max || 28) + 3)),
             splitLine: { lineStyle: { color: gridLine } },
-            axisLabel: { color: textDim, fontSize: 11 }
-          },
-          {
-            type: 'value',
-            min: (v) => Math.floor((v.min || 140) - 3),
-            max: (v) => Math.ceil((v.max || 162) + 3),
-            splitLine: { show: false },
             axisLabel: { color: textDim, fontSize: 11 }
           }
         ],
@@ -1388,16 +1391,6 @@
               ]
             },
             data: rows.map(r => r.vix)
-          },
-          {
-            name: '美元/日元',
-            type: 'line',
-            yAxisIndex: 1,
-            smooth: true,
-            showSymbol: false,
-            connectNulls: true,
-            lineStyle: { width: 2.0, color: '#38bdf8' },
-            data: rows.map(r => r.jpy)
           }
         ]
       }, true);

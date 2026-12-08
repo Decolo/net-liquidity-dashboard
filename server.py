@@ -75,12 +75,13 @@ def build_snapshot() -> Dict[str, Any]:
         "wresbal_T": a.get("wresbal_T"),
         "rrp_T": a.get("rrp_T"),
         "sofr_minus_iorb_bp": a.get("sofr_minus_iorb_bp"),
+        "sofr_minus_iorb_bp_5d_avg": a.get("sofr_minus_iorb_bp_5d_avg"),
         "hy_oas": s("BAMLH0A0HYM2"),
         "ig_oas": s("BAMLC0A0CM"),
         "vix": s("VIXCLS"),
-        "usdjpy": s("DEXJPUS"),
         "t10y2y": s("T10Y2Y"),
         "margin_debt_T": (layers.get("finra") or {}).get("margin_debt_t") if isinstance(layers.get("finra"), dict) else None,
+        "wresbal_pct_gdp": (layers.get("a") or {}).get("wresbal_pct_gdp") if isinstance(layers.get("a"), dict) else None,
         "h8_loans_T": (
             (((layers.get("h8") or {}).get("series") or {}).get("TLAACBW027SBOG") or {}).get("value_T")
             if isinstance(layers.get("h8"), dict)
@@ -210,7 +211,6 @@ def build_report() -> str:
         "[B/C] Daily FRED slice",
         f"  HY OAS      {s.get('hy_oas')}",
         f"  VIX         {s.get('vix')}",
-        f"  USDJPY      {s.get('usdjpy')}",
         f"  10Y-2Y      {s.get('t10y2y')}",
         f"  FinCP-bill  {s.get('fin_cp_spread_bp')} bp",
         "",
@@ -228,7 +228,7 @@ def build_report() -> str:
         f"Regime: {' · '.join(f'{k}={v}' for k, v in (snap.get('regime') or {}).get('states', {}).items()) or '(unknown)'}",
         f"Flags: {', '.join(snap['flags']) or '(none)'}",
         "",
-        "Read order: quantity(A) → price(A SOFR-IORB) → credit(HY) → vol(VIX) → carry(USDJPY) → slow B.",
+        "Read order: quantity(A) → price(A SOFR-IORB) → credit(HY) → vol(VIX) → slow B.",
         "Do not treat as trade signal. Layers must not be collapsed.",
         "",
     ]

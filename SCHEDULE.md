@@ -19,7 +19,7 @@ pip install -r requirements.txt
 | Script | Layer | Cadence | Output |
 |--------|-------|---------|--------|
 | `update.py` | A Fed net liq + SOFR/IORB/WRESBAL | daily / weekly | `latest.json`, charts |
-| `update_bc.py` | B/C HY VIX USDJPY dollar curve + funding stress (TED/CP/FIMA) | daily | `latest_bc.json`, charts |
+| `update_bc.py` | B/C HY VIX dollar curve + funding stress (CP/FIMA) | daily | `latest_bc.json`, charts |
 | `update_h8.py` | A bank credit transmission (H.8 loans) | daily (weekly release) | `latest_h8.json`, chart |
 | `update_buybacks.py` | B corporate buyback proxy (PKW/SPY + S&P quarterly) | daily | `latest_buybacks.json`, chart |
 | `update_breadth.py` | C market breadth (sector ETFs, MAs) | daily | `latest_breadth.json`, chart |

@@ -146,7 +146,7 @@ def headline(rating: str, summary: dict) -> str:
         flow = ""
     else:
         direction = "净流入" if d30 >= 0 else "净流出"
-        flow = f"，近30日{direction} {abs(d30) * 10000:.0f} 亿"
+        flow = f"，近30个交易日{direction} {abs(d30) * 10000:.0f} 亿"
     return f"{level}{flow}——{verdict}"
 
 
@@ -162,7 +162,7 @@ def card_lines(summary: dict, states: dict, flags: list) -> dict:
     else:
         line = f"池子里的总水量 {nl:.2f} 万亿"
         if d30 is not None:
-            line += f"，30日{'净增' if d30 >= 0 else '净减'} {abs(d30) * 10000:.0f} 亿"
+            line += f"，近30个交易日{'净增' if d30 >= 0 else '净减'} {abs(d30) * 10000:.0f} 亿"
         if "rrp_near_zero" in fs:
             line += "；缓冲垫（RRP）已用完，波动会更直接"
         lines["net_liq"] = line

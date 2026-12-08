@@ -227,7 +227,6 @@ def build_series(snap: dict, history: list) -> dict:
         "real10y": None,
         "move": None,
         "vix": None,
-        "jpy": None,
     }
     rows = []
     for d in dates:
@@ -282,9 +281,6 @@ def build_series(snap: dict, history: list) -> dict:
         elif hr.get("vix") is not None:
             last["vix"] = round(float(hr["vix"]), 2)
 
-        if br.get("jpy") is not None:
-            last["jpy"] = round(float(br["jpy"]), 2)
-
         rows.append({
             "d": d,
             "net_T": last["net_T"],
@@ -302,7 +298,6 @@ def build_series(snap: dict, history: list) -> dict:
             "real10y": last["real10y"] if last["real10y"] is not None else s.get("real10y_pct"),
             "move": last["move"],
             "vix": last["vix"],
-            "jpy": last["jpy"] if last["jpy"] is not None else s.get("usdjpy"),
         })
 
     return sanitize({
