@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-08 05:39 UTC",
+  "updated_utc": "2026-12-08 07:22 UTC",
   "source": "SEC EDGAR data.sec.gov/submissions",
   "layer": "B-tech debt issuance (event proxy)",
   "frequency": "event / poll daily",
@@ -87,8 +87,8 @@
       "form": "424B5",
       "filing_date": "2026-11-06",
       "accession": "0001193125-26-450754",
-      "description": "424B5",
-      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526450754/d44678d424b5.htm"
+      "description": "EX-FILING FEES",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526450754/d44678dexfilingfees.htm"
     },
     "MSFT": {
       "ticker": "MSFT",
@@ -97,8 +97,8 @@
       "form": "424B2",
       "filing_date": "2026-11-02",
       "accession": "0001193125-26-442618",
-      "description": "424B2",
-      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526442618/d150456d424b2.htm"
+      "description": "EX-FILING FEES",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526442618/d150456dexfilingfees.htm"
     },
     "ORCL": {
       "ticker": "ORCL",
@@ -127,8 +127,8 @@
       "form": "424B5",
       "filing_date": "2026-06-17",
       "accession": "0001193125-26-273139",
-      "description": "424B5",
-      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000119312526273139/d118718d424b5.htm"
+      "description": "EX-FILING FEES",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000119312526273139/d118718dexfilingfees.htm"
     }
   },
   "recent": [
@@ -169,8 +169,8 @@
       "form": "424B5",
       "filing_date": "2026-11-06",
       "accession": "0001193125-26-450754",
-      "description": "424B5",
-      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526450754/d44678d424b5.htm"
+      "description": "EX-FILING FEES",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526450754/d44678dexfilingfees.htm"
     },
     {
       "ticker": "AAPL",
@@ -199,8 +199,8 @@
       "form": "424B5",
       "filing_date": "2026-11-05",
       "accession": "0001193125-26-448015",
-      "description": "424B5",
-      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526448015/d135326d424b5.htm"
+      "description": "EX-FILING FEES",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526448015/d135326dexfilingfees.htm"
     },
     {
       "ticker": "AAPL",
@@ -309,8 +309,8 @@
       "form": "424B2",
       "filing_date": "2026-11-02",
       "accession": "0001193125-26-442618",
-      "description": "424B2",
-      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526442618/d150456d424b2.htm"
+      "description": "EX-FILING FEES",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526442618/d150456dexfilingfees.htm"
     },
     {
       "ticker": "ORCL",
@@ -379,8 +379,8 @@
       "form": "424B5",
       "filing_date": "2026-10-28",
       "accession": "0001193125-26-436410",
-      "description": "424B5 FORWARD PROSUPP",
-      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526436410/d94886d424b5.htm"
+      "description": "EX-FILING FEES",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526436410/d94886dexfilingfees.htm"
     },
     {
       "ticker": "META",
@@ -389,8 +389,8 @@
       "form": "424B5",
       "filing_date": "2026-10-28",
       "accession": "0001193125-26-436405",
-      "description": "424B5",
-      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526436405/d133631d424b5.htm"
+      "description": "EX-FILING FEES",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526436405/d133631dexfilingfees.htm"
     },
     {
       "ticker": "META",
@@ -439,8 +439,8 @@
       "form": "S-3ASR",
       "filing_date": "2026-10-26",
       "accession": "0001193125-26-431009",
-      "description": "S-3ASR",
-      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526431009/d127909ds3asr.htm"
+      "description": "EX-FILING FEES",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526431009/d127909dexfilingfees.htm"
     },
     {
       "ticker": "AMZN",
