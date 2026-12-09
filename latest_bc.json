@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-08 07:22 UTC",
+  "updated_utc": "2026-12-09 06:19 UTC",
   "layer": "B/C auto slice (partial)",
   "coverage": {
     "included": [
@@ -30,26 +30,26 @@
     "BAMLH0A0HYM2": {
       "name": "HY OAS (ICE BofA)",
       "layer": "B-credit",
-      "as_of": "2026-12-04",
-      "value": 3.55,
-      "chg_5d": -0.13,
-      "chg_20d": 0.13
+      "as_of": "2026-12-07",
+      "value": 3.63,
+      "chg_5d": 0.03,
+      "chg_20d": 0.29
     },
     "BAMLC0A0CM": {
       "name": "IG OAS (ICE BofA)",
       "layer": "B-credit",
-      "as_of": "2026-12-04",
-      "value": 0.94,
-      "chg_5d": -0.03,
-      "chg_20d": 0.01
+      "as_of": "2026-12-07",
+      "value": 0.96,
+      "chg_5d": 0.0,
+      "chg_20d": 0.05
     },
     "VIXCLS": {
       "name": "VIX",
       "layer": "C-vol",
-      "as_of": "2026-12-04",
-      "value": 21.67,
-      "chg_5d": -2.14,
-      "chg_20d": -3.97
+      "as_of": "2026-12-07",
+      "value": 23.26,
+      "chg_5d": 1.41,
+      "chg_20d": 3.34
     },
     "DTWEXBGS": {
       "name": "Broad USD (DTWEXBGS)",
@@ -62,26 +62,26 @@
     "T10Y2Y": {
       "name": "10Y-2Y curve",
       "layer": "B-curve",
-      "as_of": "2026-12-07",
-      "value": 0.22,
-      "chg_5d": 0.03,
-      "chg_20d": -0.16
+      "as_of": "2026-12-08",
+      "value": 0.18,
+      "chg_5d": -0.04,
+      "chg_20d": -0.17
     },
     "DFII10": {
       "name": "10Y real interest rate (TIPS)",
       "layer": "B-real-rate",
-      "as_of": "2026-12-04",
-      "value": 2.9,
+      "as_of": "2026-12-07",
+      "value": 2.89,
       "chg_5d": 0.11,
-      "chg_20d": 0.26
+      "chg_20d": 0.29
     },
     "T10YIE": {
       "name": "10Y breakeven inflation",
       "layer": "D-inflation",
-      "as_of": "2026-12-07",
-      "value": 2.12,
-      "chg_5d": -0.03,
-      "chg_20d": -0.12
+      "as_of": "2026-12-08",
+      "value": 2.13,
+      "chg_5d": -0.05,
+      "chg_20d": -0.1
     },
     "CPILFESL": {
       "name": "Core CPI (ex food & energy)",
@@ -96,10 +96,10 @@
     "DEXKOUS": {
       "name": "USD/KRW",
       "layer": "E-fx",
-      "as_of": "2026-11-23",
-      "value": 1343.12,
-      "chg_5d": 7.59,
-      "chg_20d": 18.06
+      "as_of": "2026-12-04",
+      "value": 1317.46,
+      "chg_5d": -15.28,
+      "chg_20d": -24.14
     },
     "PAYEMS": {
       "name": "Nonfarm payrolls",
@@ -124,10 +124,10 @@
     "MOVE": {
       "name": "ICE BofA MOVE Index",
       "layer": "B-rates-vol",
-      "as_of": "2026-12-07",
-      "value": 94.25,
-      "chg_5d": -0.12,
-      "chg_20d": -3.67
+      "as_of": "2026-12-08",
+      "value": 93.51,
+      "chg_5d": 2.96,
+      "chg_20d": 0.74
     }
   },
   "read_hints": {
@@ -147,10 +147,10 @@
   },
   "funding": {
     "fin_cp_bill_bp": {
-      "as_of": "2026-12-04",
-      "value_bp": -1.0,
-      "chg_5d_bp": -29.0,
-      "chg_20d_bp": -6.0
+      "as_of": "2026-12-07",
+      "value_bp": -2.0,
+      "chg_5d_bp": -21.0,
+      "chg_20d_bp": -2.0
     },
     "nonfin_cp_bill_bp": {
       "as_of": "2026-11-24",

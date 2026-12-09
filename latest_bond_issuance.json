@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-08 07:22 UTC",
+  "updated_utc": "2026-12-09 06:19 UTC",
   "source": "SEC EDGAR data.sec.gov/submissions",
   "layer": "B-tech debt issuance (event proxy)",
   "frequency": "event / poll daily",
@@ -107,8 +107,8 @@
       "form": "424B5",
       "filing_date": "2026-11-04",
       "accession": "0001193125-26-445847",
-      "description": "424B5",
-      "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526445847/d181425d424b5.htm"
+      "description": "EX-FILING FEES",
+      "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526445847/d181425dexfilingfees.htm"
     },
     "AAPL": {
       "ticker": "AAPL",
@@ -249,8 +249,8 @@
       "form": "424B5",
       "filing_date": "2026-11-04",
       "accession": "0001193125-26-445847",
-      "description": "424B5",
-      "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526445847/d181425d424b5.htm"
+      "description": "EX-FILING FEES",
+      "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526445847/d181425dexfilingfees.htm"
     },
     {
       "ticker": "ORCL",
@@ -259,8 +259,8 @@
       "form": "424B2",
       "filing_date": "2026-11-04",
       "accession": "0001193125-26-445846",
-      "description": "424B2",
-      "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526445846/d181336d424b2.htm"
+      "description": "EX-FILING FEES",
+      "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526445846/d181336dexfilingfees.htm"
     },
     {
       "ticker": "META",
@@ -349,8 +349,8 @@
       "form": "S-3ASR",
       "filing_date": "2026-11-02",
       "accession": "0001193125-26-442669",
-      "description": "S-3ASR",
-      "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526442669/d181173ds3asr.htm"
+      "description": "EX-FILING FEES",
+      "url": "https://www.sec.gov/Archives/edgar/data/1341439/000119312526442669/d181173dexfilingfees.htm"
     },
     {
       "ticker": "MSFT",

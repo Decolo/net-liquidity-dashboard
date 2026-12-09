@@ -83,3 +83,4 @@
 {"date": "2026-12-05", "total_aum_B": 74.81, "semi_aum_B": 19.08, "soxl_aum_B": 16.773, "tqqq_aum_B": 30.843, "stale_days": 1, "flags": []}
 {"date": "2026-12-06", "total_aum_B": 74.81, "semi_aum_B": 19.08, "soxl_aum_B": 16.773, "tqqq_aum_B": 30.843, "stale_days": 3, "flags": ["aum_stale_3d"]}
 {"date": "2026-12-08", "total_aum_B": 74.81, "semi_aum_B": 19.08, "soxl_aum_B": 16.773, "tqqq_aum_B": 30.843, "stale_days": 4, "flags": ["aum_stale_4d"]}
+{"date": "2026-12-09", "total_aum_B": 74.81, "semi_aum_B": 19.08, "soxl_aum_B": 16.773, "tqqq_aum_B": 30.843, "stale_days": 4, "flags": ["aum_stale_4d"]}

@@ -1,13 +1,13 @@
 {
-  "updated_utc": "2026-12-08 07:22 UTC",
+  "updated_utc": "2026-12-09 06:19 UTC",
   "source": "yfinance (PKW, SPY) + S&P DJI quarterly (manual CSV)",
   "layer": "B-buybacks (proxy)",
   "daily_proxy": {
-    "as_of": "2026-12-07",
-    "pkw_spy_ratio_norm": 0.9201,
+    "as_of": "2026-12-08",
+    "pkw_spy_ratio_norm": 0.9169,
     "above_200d_ma": true,
-    "chg_20d_pct": 0.21,
-    "chg_60d_pct": 1.34
+    "chg_20d_pct": 0.34,
+    "chg_60d_pct": 0.23
   },
   "quarterly_sp500": {
     "latest_quarter": "2025-Q1",

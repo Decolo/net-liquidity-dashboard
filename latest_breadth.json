@@ -1,13 +1,16 @@
 {
-  "updated_utc": "2026-12-08 07:22 UTC",
+  "updated_utc": "2026-12-09 06:19 UTC",
   "source": "yfinance (SPDR sector ETFs + SPY/QQQ/IWM/DIA)",
   "layer": "C-market breadth (proxy)",
-  "as_of": "2026-12-07",
+  "as_of": "2026-12-08",
   "sectors": {
     "count": 11,
-    "advancing_today": 1,
-    "declining_today": 10,
+    "advancing_today": 4,
+    "declining_today": 7,
     "advancing_names": [
+      "XLK",
+      "XLF",
+      "XLE",
       "XLC"
     ],
     "pct_above_50d_ma": 72.7,
@@ -27,10 +30,10 @@
     "above_200d_ma": false
   },
   "size_style_20d_pct": {
-    "SPY": -1.92,
-    "QQQ": -1.82,
-    "IWM": -0.81,
-    "DIA": -1.41
+    "SPY": -3.76,
+    "QQQ": -4.36,
+    "IWM": -4.25,
+    "DIA": -2.91
   },
   "heuristic_flags": [
     "spy_below_200d"
