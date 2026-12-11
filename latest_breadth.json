@@ -1,27 +1,16 @@
 {
-  "updated_utc": "2026-12-10 10:06 UTC",
+  "updated_utc": "2026-12-11 11:24 UTC",
   "source": "yfinance (SPDR sector ETFs + SPY/QQQ/IWM/DIA)",
   "layer": "C-market breadth (proxy)",
-  "as_of": "2026-12-09",
+  "as_of": "2026-12-10",
   "sectors": {
     "count": 11,
-    "advancing_today": 5,
-    "declining_today": 5,
-    "advancing_names": [
-      "XLK",
-      "XLE",
-      "XLI",
-      "XLB",
-      "XLRE"
-    ],
-    "pct_above_50d_ma": 81.8,
+    "advancing_today": 0,
+    "declining_today": 11,
+    "advancing_names": [],
+    "pct_above_50d_ma": 36.4,
     "above_50d_names": [
-      "XLF",
-      "XLV",
-      "XLY",
       "XLP",
-      "XLI",
-      "XLB",
       "XLU",
       "XLRE",
       "XLC"
@@ -32,13 +21,12 @@
     "above_200d_ma": false
   },
   "size_style_20d_pct": {
-    "SPY": -3.36,
-    "QQQ": -3.12,
-    "IWM": -2.9,
-    "DIA": -2.6
+    "SPY": -7.41,
+    "QQQ": -8.37,
+    "IWM": -6.7,
+    "DIA": -6.16
   },
   "heuristic_flags": [
-    "breadth_strong_ge_80pct",
     "spy_below_200d"
   ],
   "read_hint": "Sector participation proxies A/D breadth without scanning constituents. narrow_leadership = index held up by few sectors \u2014 fragile tape.",

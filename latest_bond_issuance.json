@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-10 10:06 UTC",
+  "updated_utc": "2026-12-11 11:23 UTC",
   "source": "SEC EDGAR data.sec.gov/submissions",
   "layer": "B-tech debt issuance (event proxy)",
   "frequency": "event / poll daily",
@@ -117,8 +117,8 @@
       "form": "424B2",
       "filing_date": "2026-11-06",
       "accession": "0001140361-26-042505",
-      "description": "424B2",
-      "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042505/ny20084621x2_424b2.htm"
+      "description": "FILING FEES TABLE",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042505/ny20084621x2_ex107.htm"
     },
     "NVDA": {
       "ticker": "NVDA",
@@ -179,8 +179,8 @@
       "form": "424B2",
       "filing_date": "2026-11-06",
       "accession": "0001140361-26-042505",
-      "description": "424B2",
-      "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042505/ny20084621x2_424b2.htm"
+      "description": "FILING FEES TABLE",
+      "url": "https://www.sec.gov/Archives/edgar/data/320193/000114036126042505/ny20084621x2_ex107.htm"
     },
     {
       "ticker": "AAPL",
