@@ -1,7 +1,7 @@
 {
-  "updated_utc": "2026-12-11 11:24 UTC",
+  "updated_utc": "2026-12-12 11:44 UTC",
   "data_as_of": "2026-12-04",
-  "stale_days": 6,
+  "stale_days": 7,
   "source": "Yahoo Finance (yfinance) — info.totalAssets",
   "layer": "B-leverage",
   "total_aum_B": 74.81,
@@ -13,94 +13,94 @@
       "name": "Direxion Daily Semiconductor Bu",
       "aum_M": 16772.7,
       "aum_source": "yahoo_totalAssets",
-      "price": 30.56,
+      "price": 33.73,
       "nav_price": 30.6,
-      "as_of": "2026-12-11"
+      "as_of": "2026-12-12"
     },
     {
       "ticker": "SOXS",
       "name": "Direxion Daily Semiconductor Be",
       "aum_M": 820.7,
       "aum_source": "yahoo_totalAssets",
-      "price": 54.81,
+      "price": 48.62,
       "nav_price": 55.05,
-      "as_of": "2026-12-11"
+      "as_of": "2026-12-12"
     },
     {
       "ticker": "USD",
       "name": "ProShares Ultra Semiconductors",
       "aum_M": 1447.8,
       "aum_source": "yahoo_totalAssets",
-      "price": 35.41,
+      "price": 38.16,
       "nav_price": 35.4,
-      "as_of": "2026-12-11"
+      "as_of": "2026-12-12"
     },
     {
       "ticker": "SSG",
       "name": "ProShares UltraShort Semiconduc",
       "aum_M": 35.8,
       "aum_source": "yahoo_totalAssets",
-      "price": 36.77,
+      "price": 33.91,
       "nav_price": 36.69,
-      "as_of": "2026-12-11"
+      "as_of": "2026-12-12"
     },
     {
       "ticker": "SSO",
       "name": "ProShares Ultra S&P500",
       "aum_M": 6552.1,
       "aum_source": "yahoo_totalAssets",
-      "price": 57.71,
+      "price": 58.02,
       "nav_price": 57.76,
-      "as_of": "2026-12-11"
+      "as_of": "2026-12-12"
     },
     {
       "ticker": "UPRO",
       "name": "ProShares UltraPro S&P 500",
       "aum_M": 4780.1,
       "aum_source": "yahoo_totalAssets",
-      "price": 109.4,
+      "price": 110.16,
       "nav_price": 109.51,
-      "as_of": "2026-12-11"
+      "as_of": "2026-12-12"
     },
     {
       "ticker": "SPXU",
       "name": "ProShares UltraPro Short S&P500",
       "aum_M": 304.6,
       "aum_source": "yahoo_totalAssets",
-      "price": 42.99,
+      "price": 42.72,
       "nav_price": 43.0,
-      "as_of": "2026-12-11"
+      "as_of": "2026-12-12"
     },
     {
       "ticker": "QLD",
       "name": "ProShares Ultra QQQ",
       "aum_M": 11937.1,
       "aum_source": "yahoo_totalAssets",
-      "price": 67.44,
+      "price": 69.11,
       "nav_price": 67.47,
-      "as_of": "2026-12-11"
+      "as_of": "2026-12-12"
     },
     {
       "ticker": "TQQQ",
       "name": "ProShares UltraPro QQQ",
       "aum_M": 30842.5,
       "aum_source": "yahoo_totalAssets",
-      "price": 44.38,
+      "price": 45.92,
       "nav_price": 44.31,
-      "as_of": "2026-12-11"
+      "as_of": "2026-12-12"
     },
     {
       "ticker": "SQQQ",
       "name": "ProShares UltraPro Short QQQ",
       "aum_M": 1318.1,
       "aum_source": "yahoo_totalAssets",
-      "price": 49.2,
+      "price": 47.46,
       "nav_price": 49.25,
-      "as_of": "2026-12-11"
+      "as_of": "2026-12-12"
     }
   ],
   "heuristic_flags": [
-    "aum_stale_6d"
+    "aum_stale_7d"
   ],
   "read_hint": "Leveraged ETF AUM shrinking = retail/speculative money leaving. Rapid drawdown (>20% in 30d) signals forced deleveraging risk. stale_days > 0 means Yahoo's totalAssets has not refreshed — treat AUM as of data_as_of, not today. Flag 'aum_stale_Nd' fires at N>=2.",
   "disclaimer": "AUM from Yahoo Finance (yfinance) info.totalAssets, which refreshes with a lag of days. stale_days shows how old the figure is. Not a trading signal."

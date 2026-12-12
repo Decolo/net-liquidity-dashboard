@@ -93,3 +93,4 @@
 {"date": "2026-12-08", "ts_utc": "2026-12-09 06:19 UTC", "net_liquidity_T": 5.775, "delta_30d_T": -0.027, "vix": 23.26, "hy_oas": 3.63, "ig_oas": 0.96, "sofr_iorb_bp": 1.0, "rating": "green"}
 {"date": "2026-12-09", "ts_utc": "2026-12-10 10:06 UTC", "net_liquidity_T": 5.775, "delta_30d_T": -0.027, "vix": 21.83, "hy_oas": 3.6, "ig_oas": 0.95, "sofr_iorb_bp": 1.0, "rating": "yellow"}
 {"date": "2026-12-10", "ts_utc": "2026-12-11 11:24 UTC", "net_liquidity_T": 5.873, "delta_30d_T": 0.127, "vix": 20.73, "hy_oas": 3.65, "ig_oas": 0.95, "sofr_iorb_bp": 1.0, "rating": "yellow"}
+{"date": "2026-12-11", "ts_utc": "2026-12-12 11:44 UTC", "net_liquidity_T": 5.875, "delta_30d_T": 0.13, "vix": 26.23, "hy_oas": 3.76, "ig_oas": 0.97, "sofr_iorb_bp": 0.0, "rating": "red"}
