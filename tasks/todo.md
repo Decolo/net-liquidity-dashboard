@@ -108,3 +108,52 @@
 - 静态构建产物 `site/` 经本地 HTTP + 真实浏览器实测：4 张 ECharts 画布与 95 天序列正常渲染，单位换算（万亿 → 亿，430 亿$ / TGA 9020 亿$）核验无误
 - 双模式兼容：GitHub Pages 静态模式与本地 `python server.py`（`:8765`）共享同一份 `web/index.html`
 - 第二轮方法论升级（同日）：补入 3 个盲点指标且零扩卡片——① `WRESBAL` 商业银行准备金 `2.80T` 缺水红线、② `SOFR − TGCR`（`TGCRRATE`）大行通道过路费 `+4/+6bp` 考核堵车线、③ `DFII10` 10年美债实际利率 `2.5%/3.0%` 估值重力线；同步沉淀至 `us-macro-liquidity-dashboard` skill 与线上看板。
+
+---
+
+# 广度卡升级 Step 1 — 补大小盘确认（2026-12-09 用户确认「按照你的建议改」）
+
+## Checklist
+
+- [x] Slice 1: `update_breadth.py` — 增加 RSP/IWM 对 SPY 的 20/60/120 交易日比值变化 + `breadth_quality` regime，写入 `latest_breadth.json`
+- [x] Slice 2: `demo/build_demo.py` 第 5 卡 — hero 标明「11 板块（大板块 regime）」，metrics 增加「等权/大盘 6M」「小盘/大盘 6M」，状态改为「分化」
+- [x] Slice 3: 重新生成 `demo/five-indicator-regime.html`，chrome-cdp 截图验证第 5 卡
+- [x] Slice 4: 同步 `SCHEDULE.md` 中关于广度指标的描述
+- [ ] 暂缓（Step 2）: S&P 500 成分股 >200 日线比例作为 headline
+
+## Review (2026-12-09)
+
+**数据（2026-12-09）**
+- 11 板块：9/11 站上 50 日线（81.8%），5 涨 5 跌
+- 等权/大盘 6 个月：+7.66%；小盘/大盘 6 个月：-5.02%；regime = mixed
+- 标记：`breadth_strong_ge_80pct`、`spy_below_200d`、`breadth_mixed_6m`、`small_caps_lagging_vs_equal_weight_ge_5pct_6m`
+
+**卡片变化**
+- hero 数字保留 11 板块占比，标签明确为「大板块 regime」，不再冒充全市场广度
+- 新增两行：等权/大盘、小盘/大盘；状态由「中性偏弱」改为「分化」；来源日期动态取 `as_of`
+- summary 与 lights 同步改为「广度分化」
+
+**健壮性修复**
+- yfinance 批量下载部分失败（首次运行 8/16 只失败）时，逐只重试最多 3 次
+- 重试后仍缺失则报错退出，**不覆盖上一份快照**（首次失败曾写出 null 字段）
+
+**验证**
+- `python -m unittest -q`：37 个测试全过
+- 重新生成 HTML 并用 chrome-cdp 实测第 5 卡与 summary，布局正常
+
+---
+
+# 五指标 Demo 上线 GitHub Pages（2026-12-13 用户确认 implement）
+
+## Checklist
+
+- [x] 动态化 demo 卡 1–4 的数据日期（不再写死）
+- [x] CI：`build_site.py` 之后构建 demo 并复制到 `site/five-indicator-regime.html`
+- [x] 主看板加「五指标版」入口；demo 页加「返回主看板」
+- [x] demo 构建脚本纳入 git；生成的 HTML 加入 `.gitignore`
+- [x] 本地构建 + chrome-cdp 验证入口/返回链接
+- [ ] 提交并推送，等 Actions 部署后验证线上 URL
+
+## Review
+
+（部署后填写）

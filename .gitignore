@@ -12,5 +12,8 @@ latest_holdings_liq.json
 # Build output (deployed to Pages via Actions artifact, not git)
 site/
 
+# Generated five-indicator demo page (CI copies it into site/)
+demo/five-indicator-regime.html
+
 # Local run logs
 logs/

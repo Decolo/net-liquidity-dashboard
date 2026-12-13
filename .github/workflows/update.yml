@@ -72,6 +72,15 @@ jobs:
         if: always()
         run: python build_site.py
 
+      # Standalone five-indicator page, published alongside the main dashboard.
+      # Must run after build_site.py: it reads site/api/series.json.
+      - name: Build five-indicator demo page
+        if: always()
+        continue-on-error: true
+        run: |
+          python demo/build_demo.py
+          cp demo/five-indicator-regime.html site/five-indicator-regime.html
+
       # Jobs run with continue-on-error so one bad source never blocks the
       # site update. That also means a dead source stays invisible — surface
       # it here as a warning annotation.
