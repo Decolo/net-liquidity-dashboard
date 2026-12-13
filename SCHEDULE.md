@@ -22,7 +22,7 @@ pip install -r requirements.txt
 | `update_bc.py` | B/C HY VIX dollar curve + funding stress (CP/FIMA) | daily | `latest_bc.json`, charts |
 | `update_h8.py` | A bank credit transmission (H.8 loans) | daily (weekly release) | `latest_h8.json`, chart |
 | `update_buybacks.py` | B corporate buyback proxy (PKW/SPY + S&P quarterly) | daily | `latest_buybacks.json`, chart |
-| `update_breadth.py` | C market breadth (sector ETFs, MAs) | daily | `latest_breadth.json`, chart |
+| `update_breadth.py` | C market breadth (sector ETFs, MAs, RSP/SPY + IWM/SPY ratios) | daily | `latest_breadth.json`, chart |
 | `holdings_liquidity_snapshot.py` | C holdings micro (Longbridge) | session / on demand | `latest_holdings_liq.json` |
 | `update_finra_margin.py` | B market margin debt | monthly | `latest_finra_margin.json` |
 | `update_bond_issuance.py` | B tech debt SEC forms | daily / 2–3d | `latest_bond_issuance.json` |
