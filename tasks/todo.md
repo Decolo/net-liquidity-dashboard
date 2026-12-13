@@ -152,8 +152,12 @@
 - [x] 主看板加「五指标版」入口；demo 页加「返回主看板」
 - [x] demo 构建脚本纳入 git；生成的 HTML 加入 `.gitignore`
 - [x] 本地构建 + chrome-cdp 验证入口/返回链接
-- [ ] 提交并推送，等 Actions 部署后验证线上 URL
+- [x] 提交并推送，等 Actions 部署后验证线上 URL
 
-## Review
+## Review (2026-12-13)
 
-（部署后填写）
+- 线上地址：`https://decolo.github.io/net-liquidity-dashboard/five-indicator-regime.html`，HTTP 200
+- Actions run `49055261044`：update 5m9s + deploy 9s，五指标 demo 构建步骤成功
+- 主看板顶部「五指标版」入口、demo 页「返回主看板」均实测可跳转
+- 日期已改为动态：线上卡 1 = 2026-12-11、卡 3 = 2026-12-10、卡 5 = 2026-12-11
+- 广度数据随 CI 更新：2026-12-11 为 27.3%（3/11 板块 >50dMA）；等权/大盘 6M +5.7%，小盘/大盘 6M -7.3%
