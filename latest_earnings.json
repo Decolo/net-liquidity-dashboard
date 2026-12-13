@@ -1,0 +1,104 @@
+{
+  "lseg": {
+    "ok": true,
+    "as_of": "2026-12-11",
+    "stale_days": 3,
+    "issue": 881,
+    "url": "https://lipperalpha.refinitiv.com/wp-content/uploads/2026/12/TRPR_82221_881.pdf",
+    "fetched_utc": "2026-12-13 17:00 UTC",
+    "direction": {
+      "forward_eps_4q": 408.13,
+      "chg_3m_pct": 7.04,
+      "chg_6m_pct": 15.93,
+      "forward_pe": 17.3,
+      "sp500_level": 7046.57
+    },
+    "breadth": {
+      "revisions_up": 427,
+      "revisions_down": 351,
+      "revision_ratio": 1.22,
+      "ratio_4w": 1.87,
+      "weeks_used": 4
+    },
+    "guidance": {
+      "pos": 35,
+      "neg": 36,
+      "pos_neg_ratio": 1.03
+    },
+    "last_error": null
+  },
+  "factset": {
+    "ok": true,
+    "as_of": "2026-12-11",
+    "stale_days": 3,
+    "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121126.pdf",
+    "fetched_utc": "2026-12-13 17:00 UTC",
+    "direction_proxy": {
+      "forward_eps_chg_since_q_start_pct": 5.1,
+      "forward_pe": 16.6,
+      "trailing_pe": 22.6
+    },
+    "quality": {
+      "quarter_label": "Q4 2026",
+      "net_margin_pct": 15.0,
+      "prior_q_pct": 15.1,
+      "delta_pp": -0.1,
+      "yoy_pct": 13.3,
+      "avg_5y_pct": 12.6,
+      "guidance_pos": 57,
+      "guidance_neg": 53
+    },
+    "last_error": null
+  },
+  "updated_utc": "2026-12-13 17:00 UTC",
+  "schema_version": 1,
+  "layer": "D-earnings (destination)",
+  "frequency": "weekly",
+  "as_of": "2026-12-11",
+  "indicators": {
+    "direction": {
+      "status": "green",
+      "label_zh": "上修",
+      "score": 2,
+      "as_of": "2026-12-11",
+      "inputs": {
+        "chg_3m_pct": 7.04,
+        "chg_6m_pct": 15.93
+      }
+    },
+    "breadth": {
+      "status": "amber",
+      "label_zh": "边际转弱",
+      "score": 1,
+      "as_of": "2026-12-11",
+      "inputs": {
+        "revision_ratio": 1.22,
+        "ratio_4w": 1.87
+      }
+    },
+    "quality": {
+      "status": "amber",
+      "label_zh": "持平",
+      "score": 1,
+      "as_of": "2026-12-11",
+      "inputs": {
+        "net_margin_pct": 15.0,
+        "delta_pp": -0.1,
+        "avg_5y_pct": 12.6,
+        "guidance_pos": 57,
+        "guidance_neg": 53
+      }
+    },
+    "overall": {
+      "status": "amber",
+      "label_zh": "边际走弱",
+      "score": 1,
+      "as_of": "2026-12-11"
+    }
+  },
+  "heuristic_flags": [
+    "revision_breadth_deteriorating"
+  ],
+  "read_hint": "方向 = 前瞻 4Q EPS 的 3M/6M 变化（LSEG）；广度 = 本周上/下修正家数比，并与 4 周合计比对照看是否在转弱（LSEG Exhibit 8A）；质量 = FactSet 净利率 vs 上季/去年同期/5 年均 + 指引正负家数。",
+  "disclaimer": "LSEG / FactSet 免费周报，无 SLA；单源失败会保留上一份好数据。盈利层是慢变量，周更，不构成交易信号。"
+}

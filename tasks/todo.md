@@ -161,3 +161,19 @@
 - 主看板顶部「五指标版」入口、demo 页「返回主看板」均实测可跳转
 - 日期已改为动态：线上卡 1 = 2026-12-11、卡 3 = 2026-12-10、卡 5 = 2026-12-11
 - 广度数据随 CI 更新：2026-12-11 为 27.3%（3/11 板块 >50dMA）；等权/大盘 6M +5.7%，小盘/大盘 6M -7.3%
+
+---
+
+# 盈利层 · 目的地（2026-12-14 计划已批准）
+
+计划文件: `~/.claude/plans/unified-exploring-hartmanis.md`
+
+## Checklist
+
+- [x] `update_earnings.py`：LSEG（方向 + 修正广度）+ FactSet（净利率 + 指引）周报解析、历史 CSV、单源降级
+- [x] `test_earnings.py`：解析 / 日期锚点 / 3M6M / 平滑 / 状态规则 / 合并保留旧块
+- [x] 首次回填 26 期，生成 `latest_earnings.json`
+- [x] demo 加「盈利层」全宽区块（方向 / 广度 / 质量三 tile）
+- [x] `jobs.json` weekly + workflow step + `server.py` / `build_site.py` 注册
+- [x] 本地验证：单测全绿、构建、chrome-cdp 截图、`/api/earnings`
+- [ ] 提交推送、dispatch workflow、线上验证

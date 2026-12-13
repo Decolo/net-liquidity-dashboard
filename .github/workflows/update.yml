@@ -68,6 +68,13 @@ jobs:
         continue-on-error: true
         run: python run_jobs.py monthly
 
+      # Weekly earnings PDFs (LSEG + FactSet). The script self-gates: with no
+      # newer issue it exits 0 without writing, so ordinary weekdays stay clean.
+      - name: Run weekly bucket (schedule / dispatch=all)
+        if: github.event_name == 'schedule' || github.event.inputs.bucket == 'all'
+        continue-on-error: true
+        run: python run_jobs.py weekly
+
       - name: Build static site
         if: always()
         run: python build_site.py

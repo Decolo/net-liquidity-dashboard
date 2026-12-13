@@ -319,6 +319,7 @@ STALE_LIMITS_DAYS = {
     "lev_etf": 7,
     "bond": 14,
     "finra": 60,    # 月度
+    "earnings": 10, # 周报，留 3 天缓冲
 }
 
 LAYER_LABELS_ZH = {
@@ -330,6 +331,7 @@ LAYER_LABELS_ZH = {
     "lev_etf": "杠杆 ETF",
     "bond": "科技债发行",
     "finra": "FINRA 融资余额",
+    "earnings": "盈利层 EPS/修正/利润率",
 }
 
 

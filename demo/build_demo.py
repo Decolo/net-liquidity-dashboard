@@ -12,6 +12,7 @@ from __future__ import annotations
 import csv
 import json
 import urllib.request
+from datetime import date
 from html import escape
 from pathlib import Path
 
@@ -22,6 +23,14 @@ OUT = DEMO / "five-indicator-regime.html"
 
 def load_json(name: str) -> dict:
     return json.loads((ROOT / name).read_text(encoding="utf-8"))
+
+
+def load_json_optional(name: str) -> dict:
+    """Optional layer: missing/corrupt file must not break the five cards."""
+    try:
+        return load_json(name)
+    except (OSError, json.JSONDecodeError):
+        return {}
 
 
 def fred_series(series_id: str, n: int = 180) -> list[tuple[str, float]]:
@@ -112,6 +121,200 @@ def card(
     """
 
 
+def _earn_fmt(value, suffix: str = "", digits: int = 1, signed: bool = False) -> str:
+    if value is None:
+        return "—"
+    if signed:
+        return f"{value:+.{digits}f}{suffix}"
+    return f"{value:.{digits}f}{suffix}"
+
+
+def _earn_tone(value, good_positive: bool = True) -> str:
+    if value is None:
+        return "muted"
+    return "green" if (value > 0) == good_positive else "red"
+
+
+def _earn_source(label: str, as_of: str | None) -> tuple[str, str]:
+    """Per-tile source line; weekly data must never look like daily data."""
+    if not as_of:
+        return f"{label} · 日期未知", "warn"
+    try:
+        days = (date.today() - date.fromisoformat(as_of)).days
+    except ValueError:
+        return f"{label} · {as_of}", ""
+    if days > 21:
+        return f"{label} · {as_of}（停更 {days} 天）", "bad"
+    if days > 10:
+        return f"{label} · {as_of}（滞后 {days} 天）", "warn"
+    return f"{label} · {as_of}", ""
+
+
+def _earn_tile(tag: str, tag_cls: str, status_cls: str, status: str,
+               hero: str, unit: str, label: str,
+               metrics: list[tuple[str, str, str]], read: str,
+               source: str, source_cls: str = "") -> str:
+    metric_html = "".join(
+        f'<div class="earn-metric"><span>{escape(k)}</span>'
+        f'<b class="{c}">{escape(v)}</b></div>'
+        for k, v, c in metrics
+    )
+    return f"""
+      <div class="earn-tile">
+        <div class="earn-top">
+          <span class="tag {tag_cls}">{escape(tag)}</span>
+          <span class="pill {status_cls}"><i></i>{escape(status)}</span>
+        </div>
+        <div class="earn-hero">{escape(hero)}<span>{escape(unit)}</span></div>
+        <div class="earn-label">{escape(label)}</div>
+        <div class="earn-metrics">{metric_html}</div>
+        <p class="earn-read">{escape(read)}</p>
+        <div class="earn-src {source_cls}">{escape(source)}</div>
+      </div>
+    """
+
+
+def earnings_section(earn: dict) -> str:
+    """Full-width destination layer below the five cards; never raises."""
+    earn = earn or {}
+    ind = earn.get("indicators") or {}
+    if not ind:
+        tiles = "".join(
+            _earn_tile(
+                tag, "red", "amber", "无数据", "—", "", label,
+                [("状态", "尚未接入", "muted")],
+                "运行 update_earnings.py 后这里会出现周更数据。",
+                "尚未接入", "bad",
+            )
+            for tag, label in (("方向", "前瞻 EPS"), ("广度", "修正比"), ("质量", "净利率"))
+        )
+        return f"""
+  <section class="quality earnings">
+    <div class="quality-head">
+      <div>
+        <h2>盈利层 · 目的地</h2>
+        <div class="earn-sub">第三层：盈利是目的地，流动性与仓位只是潮汐和风速</div>
+      </div>
+      <span class="tag red">盈利层尚未接入</span>
+    </div>
+    <div class="quality-grid earn-grid">{tiles}</div>
+  </section>
+"""
+
+    overall = ind.get("overall") or {}
+    direction = ind.get("direction") or {}
+    breadth = ind.get("breadth") or {}
+    quality = ind.get("quality") or {}
+    lseg = earn.get("lseg") or {}
+    fs = earn.get("factset") or {}
+    d = lseg.get("direction") or {}
+    b = lseg.get("breadth") or {}
+    q = fs.get("quality") or {}
+
+    eps = d.get("forward_eps_4q")
+    chg3 = d.get("chg_3m_pct")
+    chg6 = d.get("chg_6m_pct")
+    pe = d.get("forward_pe")
+    latest = b.get("revision_ratio")
+    pooled = b.get("ratio_4w")
+    up = b.get("revisions_up")
+    down = b.get("revisions_down")
+    weeks = b.get("weeks_used")
+    margin = q.get("net_margin_pct")
+    delta = q.get("delta_pp")
+    yoy = q.get("yoy_pct")
+    avg5 = q.get("avg_5y_pct")
+    gpos = q.get("guidance_pos")
+    gneg = q.get("guidance_neg")
+    quarter = q.get("quarter_label") or "最新季度"
+
+    lseg_asof = lseg.get("as_of")
+    fs_asof = fs.get("as_of")
+    d_src, d_cls = _earn_source("LSEG", lseg_asof)
+    b_src, b_cls = _earn_source("LSEG", lseg_asof)
+    q_src, q_cls = _earn_source("FactSet", fs_asof)
+
+    if chg3 is not None and chg3 > 0:
+        d_read = (
+            f"分析师在把未来四个季度的盈利预期往上修：3 个月 "
+            f"{_earn_fmt(chg3, '%', 1, True)}，6 个月 {_earn_fmt(chg6, '%', 1, True)}。"
+        )
+    else:
+        d_read = "前瞻 EPS 没有明显上修，方向偏平或偏下。"
+
+    if latest is not None and pooled is not None:
+        b_read = (
+            f"本周上修 {up} 家、下修 {down} 家，比值 {latest:.2f}；"
+            f"4 周合计 {pooled:.2f}（{weeks or 4} 周）。"
+        )
+        if latest < pooled - 0.25:
+            b_read += "本周明显弱于 4 周合计，广度在收窄。"
+    else:
+        b_read = "修正广度数据不足。"
+
+    if margin is not None:
+        q_read = (
+            f"净利率 {margin:.1f}%，环比 {_earn_fmt(delta, 'pp', 1, True)}；"
+            f"同比 {_earn_fmt(yoy, '%', 1, True)}，5 年均 {_earn_fmt(avg5, '%', 1, True)}。"
+            f"指引 {gpos} 正 / {gneg} 负。"
+        )
+    else:
+        q_read = "净利率数据缺失。"
+
+    d_tile = _earn_tile(
+        "方向", "green", direction.get("status", "amber"),
+        direction.get("label_zh", "无数据"),
+        f"${eps:.2f}" if eps is not None else "—", "前瞻 4Q EPS",
+        "未来四个季度的每股盈利预期",
+        [
+            ("3 个月", _earn_fmt(chg3, "%", 1, True), _earn_tone(chg3)),
+            ("6 个月", _earn_fmt(chg6, "%", 1, True), _earn_tone(chg6)),
+            ("Forward P/E", _earn_fmt(pe, "", 1), "muted"),
+        ],
+        d_read, d_src, d_cls,
+    )
+    b_tile = _earn_tile(
+        "广度", "amber", breadth.get("status", "amber"),
+        breadth.get("label_zh", "无数据"),
+        _earn_fmt(latest, "", 2), "本周上/下修正比",
+        "分析师上调 vs 下调 EPS 的家数比",
+        [
+            ("4 周合计", _earn_fmt(pooled, "", 2), "muted"),
+            ("本周", f"{up} 上 / {down} 下" if up is not None and down is not None else "—", ""),
+            ("样本", f"{weeks} 周" if weeks else "—", "muted"),
+        ],
+        b_read, b_src, b_cls,
+    )
+    q_tile = _earn_tile(
+        "质量", "amber", quality.get("status", "amber"),
+        quality.get("label_zh", "无数据"),
+        _earn_fmt(margin, "%", 1), f"{quarter} 净利率",
+        "利润率趋势与公司指引",
+        [
+            ("环比", _earn_fmt(delta, "pp", 1, True), _earn_tone(delta)),
+            ("同比 / 5 年均", f"{_earn_fmt(yoy, '%', 1, True)} / {_earn_fmt(avg5, '%', 1)}", "muted"),
+            ("指引", f"{gpos} 正 / {gneg} 负" if gpos is not None and gneg is not None else "—", ""),
+        ],
+        q_read, q_src, q_cls,
+    )
+
+    return f"""
+  <section class="quality earnings">
+    <div class="quality-head">
+      <div>
+        <h2>盈利层 · 目的地</h2>
+        <div class="earn-sub">第三层：盈利是目的地，流动性与仓位只是潮汐和风速</div>
+      </div>
+      <div class="earn-head-right">
+        <span class="tag amber">周更 · {escape(str(lseg_asof or fs_asof or "—"))}</span>
+        <span class="pill {overall.get('status', 'amber')}"><i></i>{escape(overall.get('label_zh', '无数据'))}</span>
+      </div>
+    </div>
+    <div class="quality-grid earn-grid">{d_tile}{b_tile}{q_tile}</div>
+  </section>
+"""
+
+
 def signed_dollar_b(value: float, digits: int = 0) -> str:
     sign = "+" if value >= 0 else "-"
     return f"{sign}${abs(value):.{digits}f}B"
@@ -123,6 +326,7 @@ def main() -> None:
     breadth = load_json("latest_breadth.json")
     finra = load_json("latest_finra_margin.json")
     lev = load_json("latest_lev_etf.json")
+    earn = load_json_optional("latest_earnings.json")
     rows = load_json("site/api/series.json")["rows"]
 
     net_series = [r["net_T"] for r in rows if r.get("net_T") is not None]
@@ -327,6 +531,7 @@ def main() -> None:
     html = html.replace("<!--SUMMARY_TEXT-->", summary_text)
     html = html.replace("<!--LIGHTS-->", lights)
     html = html.replace("<!--CARDS-->", "\n".join(cards))
+    html = html.replace("<!--EARNINGS-->", earnings_section(earn))
 
     OUT.write_text(html, encoding="utf-8")
     print(f"wrote {OUT} ({OUT.stat().st_size:,} bytes)")
@@ -584,6 +789,47 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   .q-item b { display: block; font-size: 0.8rem; margin: 7px 0 4px; }
   .q-item p { font-size: 0.7rem; line-height: 1.6; color: var(--text-sec); }
 
+  .earn-head-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .earn-sub { font-size: 0.68rem; color: var(--text-dim); margin-top: 3px; }
+  .earn-tile {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 13px;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .earn-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .earn-hero {
+    font-size: 1.55rem; font-weight: 750; letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums; margin-top: 3px;
+  }
+  .earn-hero span {
+    font-size: 0.62rem; font-weight: 600; color: var(--text-sec);
+    margin-left: 4px; letter-spacing: 0;
+  }
+  .earn-label { font-size: 0.64rem; color: var(--text-dim); }
+  .earn-metrics {
+    display: flex; flex-direction: column; gap: 3px;
+    margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--border);
+  }
+  .earn-metric {
+    display: flex; justify-content: space-between; gap: 8px;
+    font-size: 0.69rem; line-height: 1.45;
+  }
+  .earn-metric span { color: var(--text-sec); }
+  .earn-metric b {
+    color: var(--text); font-weight: 700;
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .earn-metric b.green { color: var(--green); }
+  .earn-metric b.red { color: var(--red); }
+  .earn-metric b.amber { color: var(--amber); }
+  .earn-metric b.muted { color: var(--text-dim); }
+  .earn-read { font-size: 0.68rem; line-height: 1.55; color: var(--text-sec); margin: 4px 0 0; }
+  .earn-src { font-size: 0.62rem; color: var(--text-dim); margin-top: auto; padding-top: 6px; }
+  .earn-src.warn { color: var(--amber); }
+  .earn-src.bad { color: var(--red); }
+
   .footer {
     margin-top: 16px; padding-top: 12px;
     border-top: 1px solid var(--border);
@@ -640,10 +886,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <!--CARDS-->
   </main>
 
+<!--EARNINGS-->
+
   <section class="quality">
     <div class="quality-head">
       <h2>数据质量与缺口</h2>
-      <span class="tag amber">覆盖 5/5，质量分层</span>
+      <span class="tag amber">5/5 + 盈利层</span>
     </div>
     <div class="quality-grid">
       <div class="q-item">

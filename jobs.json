@@ -11,6 +11,9 @@
   "session": [
     "holdings_liquidity_snapshot.py"
   ],
+  "weekly": [
+    "update_earnings.py"
+  ],
   "monthly": [
     "update_finra_margin.py"
   ],

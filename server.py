@@ -46,6 +46,7 @@ JSON_FILES = {
     "finra": ROOT / "latest_finra_margin.json",
     "bond": ROOT / "latest_bond_issuance.json",
     "lev_etf": ROOT / "latest_lev_etf.json",
+    "earnings": ROOT / "latest_earnings.json",
     "holdings": ROOT / "latest_holdings_liq.json",
 }
 
