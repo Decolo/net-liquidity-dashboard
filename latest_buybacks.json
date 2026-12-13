@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-12 11:43 UTC",
+  "updated_utc": "2026-12-13 02:18 UTC",
   "source": "yfinance (PKW, SPY) + S&P DJI quarterly (manual CSV)",
   "layer": "B-buybacks (proxy)",
   "daily_proxy": {

@@ -1,7 +1,7 @@
 {
-  "updated_utc": "2026-12-12 11:44 UTC",
+  "updated_utc": "2026-12-13 02:18 UTC",
   "data_as_of": "2026-12-04",
-  "stale_days": 7,
+  "stale_days": 8,
   "source": "Yahoo Finance (yfinance) — info.totalAssets",
   "layer": "B-leverage",
   "total_aum_B": 74.81,
@@ -15,7 +15,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 33.73,
       "nav_price": 30.6,
-      "as_of": "2026-12-12"
+      "as_of": "2026-12-13"
     },
     {
       "ticker": "SOXS",
@@ -24,7 +24,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 48.62,
       "nav_price": 55.05,
-      "as_of": "2026-12-12"
+      "as_of": "2026-12-13"
     },
     {
       "ticker": "USD",
@@ -33,7 +33,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 38.16,
       "nav_price": 35.4,
-      "as_of": "2026-12-12"
+      "as_of": "2026-12-13"
     },
     {
       "ticker": "SSG",
@@ -42,7 +42,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 33.91,
       "nav_price": 36.69,
-      "as_of": "2026-12-12"
+      "as_of": "2026-12-13"
     },
     {
       "ticker": "SSO",
@@ -51,7 +51,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 58.02,
       "nav_price": 57.76,
-      "as_of": "2026-12-12"
+      "as_of": "2026-12-13"
     },
     {
       "ticker": "UPRO",
@@ -60,7 +60,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 110.16,
       "nav_price": 109.51,
-      "as_of": "2026-12-12"
+      "as_of": "2026-12-13"
     },
     {
       "ticker": "SPXU",
@@ -69,7 +69,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 42.72,
       "nav_price": 43.0,
-      "as_of": "2026-12-12"
+      "as_of": "2026-12-13"
     },
     {
       "ticker": "QLD",
@@ -78,7 +78,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 69.11,
       "nav_price": 67.47,
-      "as_of": "2026-12-12"
+      "as_of": "2026-12-13"
     },
     {
       "ticker": "TQQQ",
@@ -87,7 +87,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 45.92,
       "nav_price": 44.31,
-      "as_of": "2026-12-12"
+      "as_of": "2026-12-13"
     },
     {
       "ticker": "SQQQ",
@@ -96,11 +96,11 @@
       "aum_source": "yahoo_totalAssets",
       "price": 47.46,
       "nav_price": 49.25,
-      "as_of": "2026-12-12"
+      "as_of": "2026-12-13"
     }
   ],
   "heuristic_flags": [
-    "aum_stale_7d"
+    "aum_stale_8d"
   ],
   "read_hint": "Leveraged ETF AUM shrinking = retail/speculative money leaving. Rapid drawdown (>20% in 30d) signals forced deleveraging risk. stale_days > 0 means Yahoo's totalAssets has not refreshed — treat AUM as of data_as_of, not today. Flag 'aum_stale_Nd' fires at N>=2.",
   "disclaimer": "AUM from Yahoo Finance (yfinance) info.totalAssets, which refreshes with a lag of days. stale_days shows how old the figure is. Not a trading signal."

@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-12 11:43 UTC",
-  "source": "yfinance (SPDR sector ETFs + SPY/QQQ/IWM/DIA)",
+  "updated_utc": "2026-12-13 02:18 UTC",
+  "source": "yfinance (SPDR sector ETFs + SPY/QQQ/IWM/DIA/RSP)",
   "layer": "C-market breadth (proxy)",
   "as_of": "2026-12-11",
   "sectors": {
@@ -32,10 +32,26 @@
     "IWM": -5.46,
     "DIA": -6.07
   },
+  "breadth_quality": {
+    "rsp_spy": {
+      "chg_20d_pct": 3.06,
+      "chg_60d_pct": 7.55,
+      "chg_120d_pct": 5.65
+    },
+    "iwm_spy": {
+      "chg_20d_pct": 1.49,
+      "chg_60d_pct": -0.52,
+      "chg_120d_pct": -7.27
+    },
+    "regime_6m": "mixed",
+    "note": "RSP/SPY = equal-weight vs cap-weight S&P 500; IWM/SPY = small caps vs large caps. Positive = numerator outperforming over the window."
+  },
   "heuristic_flags": [
     "breadth_weak_le_30pct",
-    "spy_below_200d"
+    "spy_below_200d",
+    "breadth_mixed_6m",
+    "small_caps_lagging_vs_equal_weight_ge_5pct_6m"
   ],
-  "read_hint": "Sector participation proxies A/D breadth without scanning constituents. narrow_leadership = index held up by few sectors \u2014 fragile tape.",
+  "read_hint": "Sector participation proxies A/D breadth without scanning constituents. breadth_quality adds size/style confirmation: rsp_spy_6m > 0 means the average large cap is beating the index; iwm_spy_6m < 0 means small caps lag. narrow_leadership = index held up by few sectors \u2014 fragile tape.",
   "disclaimer": "Sector-ETF breadth is a coarse proxy for constituent-level A/D. Not a trading signal."
 }
