@@ -176,4 +176,33 @@
 - [x] demo 加「盈利层」全宽区块（方向 / 广度 / 质量三 tile）
 - [x] `jobs.json` weekly + workflow step + `server.py` / `build_site.py` 注册
 - [x] 本地验证：单测全绿、构建、chrome-cdp 截图、`/api/earnings`
-- [ ] 提交推送、dispatch workflow、线上验证
+- [x] 提交推送、dispatch workflow、线上验证
+
+## Review (2026-12-14)
+
+**数据（2026-12-11，LSEG issue 881 / FactSet）**
+- 方向：前瞻 4Q EPS $408.13，3M +7.04%，6M +15.93%，Forward P/E 17.3 → 上修
+- 广度：本周 427 上 / 351 下，ratio 1.22；4 周合计 1.87 → 边际转弱
+- 质量：Q4 净利率 15.0%（上季 15.1%，同比 13.3%，5 年均 12.6%）；指引 57 正 / 53 负 → 持平
+- 综合：边际走弱（方向 2 + 广度 1 + 质量 1 = 4/6）
+
+**实现**
+- `update_earnings.py`：LSEG + FactSet 周报 PDF 解析，`--backfill 26` 回填 27 期
+- `latest_earnings.json` + `data/lseg_earnings_history.csv` + `data/factset_earnings_history.csv`
+- demo 卡片行下方新增「盈利层 · 目的地」三 tile；820px 塌成单列
+- `jobs.json` weekly + workflow step（schedule / dispatch=all）+ `server.py` / `build_site.py` 注册
+- 63 个单测全绿（新增 26 个）
+
+**部署**
+- 线上：`https://decolo.github.io/net-liquidity-dashboard/five-indicator-regime.html`，HTTP 200
+- Actions run `49137940217`：weekly 步骤成功，update + deploy 全绿
+- 线上页面实测：三 tile、日期 2026-12-11、来源行、返回主看板正常
+
+**与计划的偏差**
+- 广度 hero 用「本周 1.22」而不是「4 周均值 1.87」：4 周均值会掩盖本周从 1.81 掉到 1.22 的转弱；4 周合计仍作为对照显示。
+- 删除未用的 `smooth()`，改用 pooled ratio（4 周上/下家数合计）。
+
+**风险**
+- 免费 PDF 版式漂移：`--debug-text` / `--from-file` 可诊断；单源失败保留旧块。
+- LSEG 期号发现：锚点 + 周序推算 + 解析验证；失败时方向有 FactSet 代理兜底。
+- 周更数据不会冒充日更：每 tile 自己的 `as_of`，`updated_utc` 只在新数据时前进。
