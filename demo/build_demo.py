@@ -82,8 +82,47 @@ def segbar(above: int, total: int) -> str:
     return f'<div class="segbar" role="img" aria-label="{above}/{total} 板块站上 50 日线">{segments}</div>'
 
 
+LAYER_META = {
+    1: (
+        "盈利 · 目的地",
+        "10–20 年",
+        "企业真实产出：利润、现金流、增长。长期看，这一层赢；盈利持续复合，价格最终会跟上。",
+    ),
+    2: (
+        "流动性 · 潮汐",
+        "几个月",
+        "钱的多少、贵贱、信贷可得性。中期看，这一层主导；盈利平庸也能涨，盈利优秀也能跌。",
+    ),
+    3: (
+        "仓位 · 风速",
+        "几天–几周",
+        "多少人押了同一个方向、多少杠杆压在上面。短期看，这一层决定跌得多快、多凶。",
+    ),
+}
+
+
+def layer_section(num: int, body: str, two: bool = False) -> str:
+    """One layer block: accent header (eyebrow / title / horizon) + card grid."""
+    title, horizon, desc = LAYER_META[num]
+    grid_cls = "layer-grid two" if two else "layer-grid"
+    return f"""
+  <section class="layer l{num}">
+    <div class="layer-head">
+      <div class="layer-title">
+        <div class="layer-eyebrow">LAYER {num:02d}</div>
+        <h2>{escape(title)}</h2>
+        <p>{escape(desc)}</p>
+      </div>
+      <span class="pill horizon">{escape(horizon)}</span>
+    </div>
+    <div class="{grid_cls}">
+{body}
+    </div>
+  </section>
+"""
+
+
 def card(
-    num: str,
     title: str,
     status_cls: str,
     status: str,
@@ -96,6 +135,7 @@ def card(
     source: str,
     tag: str,
     tag_cls: str,
+    source_cls: str = "",
 ) -> str:
     metric_html = "".join(
         f'<div class="metric"><span>{escape(label)}</span><b class="{cls}">{escape(value)}</b></div>'
@@ -104,7 +144,6 @@ def card(
     return f"""
     <article class="card">
       <div class="card-top">
-        <span class="card-num">{num}</span>
         <span class="card-title">{escape(title)}</span>
         <span class="pill {status_cls}"><i></i>{escape(status)}</span>
       </div>
@@ -112,9 +151,9 @@ def card(
       <div class="hero-label">{escape(hero_label)}</div>
       <div class="metrics">{metric_html}</div>
       {visual}
-      <p class="read">{read}</p>
+      <p class="read">{escape(read)}</p>
       <div class="card-foot">
-        <span class="src">{source}</span>
+        <span class="src {source_cls}">{escape(source)}</span>
         <span class="tag {tag_cls}">{escape(tag)}</span>
       </div>
     </article>
@@ -150,58 +189,26 @@ def _earn_source(label: str, as_of: str | None) -> tuple[str, str]:
     return f"{label} · {as_of}", ""
 
 
-def _earn_tile(tag: str, tag_cls: str, status_cls: str, status: str,
-               hero: str, unit: str, label: str,
-               metrics: list[tuple[str, str, str]], read: str,
-               source: str, source_cls: str = "") -> str:
-    metric_html = "".join(
-        f'<div class="earn-metric"><span>{escape(k)}</span>'
-        f'<b class="{c}">{escape(v)}</b></div>'
-        for k, v, c in metrics
-    )
-    return f"""
-      <div class="earn-tile">
-        <div class="earn-top">
-          <span class="tag {tag_cls}">{escape(tag)}</span>
-          <span class="pill {status_cls}"><i></i>{escape(status)}</span>
-        </div>
-        <div class="earn-hero">{escape(hero)}<span>{escape(unit)}</span></div>
-        <div class="earn-label">{escape(label)}</div>
-        <div class="earn-metrics">{metric_html}</div>
-        <p class="earn-read">{escape(read)}</p>
-        <div class="earn-src {source_cls}">{escape(source)}</div>
-      </div>
-    """
-
-
-def earnings_section(earn: dict) -> str:
-    """Full-width destination layer below the five cards; never raises."""
+def earnings_cards(earn: dict, ratio_series: list[float] | None = None) -> str:
+    """Destination layer as three cards; a missing payload must never break the page."""
     earn = earn or {}
     ind = earn.get("indicators") or {}
+    ratios = [v for v in (ratio_series or []) if v is not None]
     if not ind:
-        tiles = "".join(
-            _earn_tile(
-                tag, "red", "amber", "无数据", "—", "", label,
-                [("状态", "尚未接入", "muted")],
+        return "\n".join(
+            card(
+                label, "amber", "无数据", "—", "", sub,
+                [("状态", "尚未接入", "muted")], "",
                 "运行 update_earnings.py 后这里会出现周更数据。",
-                "尚未接入", "bad",
+                "尚未接入", "周更", "red", "bad",
             )
-            for tag, label in (("方向", "前瞻 EPS"), ("广度", "修正比"), ("质量", "净利率"))
+            for label, sub in (
+                ("盈利方向", "前瞻 EPS"),
+                ("修正广度", "分析师修正比"),
+                ("盈利质量", "净利率与指引"),
+            )
         )
-        return f"""
-  <section class="quality earnings">
-    <div class="quality-head">
-      <div>
-        <h2>盈利层 · 目的地</h2>
-        <div class="earn-sub">第三层：盈利是目的地，流动性与仓位只是潮汐和风速</div>
-      </div>
-      <span class="tag red">盈利层尚未接入</span>
-    </div>
-    <div class="quality-grid earn-grid">{tiles}</div>
-  </section>
-"""
 
-    overall = ind.get("overall") or {}
     direction = ind.get("direction") or {}
     breadth = ind.get("breadth") or {}
     quality = ind.get("quality") or {}
@@ -261,8 +268,8 @@ def earnings_section(earn: dict) -> str:
     else:
         q_read = "净利率数据缺失。"
 
-    d_tile = _earn_tile(
-        "方向", "green", direction.get("status", "amber"),
+    d_card = card(
+        "盈利方向", direction.get("status", "amber"),
         direction.get("label_zh", "无数据"),
         f"${eps:.2f}" if eps is not None else "—", "前瞻 4Q EPS",
         "未来四个季度的每股盈利预期",
@@ -271,10 +278,10 @@ def earnings_section(earn: dict) -> str:
             ("6 个月", _earn_fmt(chg6, "%", 1, True), _earn_tone(chg6)),
             ("Forward P/E", _earn_fmt(pe, "", 1), "muted"),
         ],
-        d_read, d_src, d_cls,
+        "", d_read, d_src, "周更", "blue", d_cls,
     )
-    b_tile = _earn_tile(
-        "广度", "amber", breadth.get("status", "amber"),
+    b_card = card(
+        "修正广度", breadth.get("status", "amber"),
         breadth.get("label_zh", "无数据"),
         _earn_fmt(latest, "", 2), "本周上/下修正比",
         "分析师上调 vs 下调 EPS 的家数比",
@@ -283,10 +290,11 @@ def earnings_section(earn: dict) -> str:
             ("本周", f"{up} 上 / {down} 下" if up is not None and down is not None else "—", ""),
             ("样本", f"{weeks} 周" if weeks else "—", "muted"),
         ],
-        b_read, b_src, b_cls,
+        spark_svg(ratios, "var(--layer1)") if len(ratios) >= 2 else "",
+        b_read, b_src, "周更", "blue", b_cls,
     )
-    q_tile = _earn_tile(
-        "质量", "amber", quality.get("status", "amber"),
+    q_card = card(
+        "盈利质量", quality.get("status", "amber"),
         quality.get("label_zh", "无数据"),
         _earn_fmt(margin, "%", 1), f"{quarter} 净利率",
         "利润率趋势与公司指引",
@@ -295,24 +303,68 @@ def earnings_section(earn: dict) -> str:
             ("同比 / 5 年均", f"{_earn_fmt(yoy, '%', 1, True)} / {_earn_fmt(avg5, '%', 1)}", "muted"),
             ("指引", f"{gpos} 正 / {gneg} 负" if gpos is not None and gneg is not None else "—", ""),
         ],
-        q_read, q_src, q_cls,
+        "", q_read, q_src, "周更", "blue", q_cls,
+    )
+    return "\n".join((d_card, b_card, q_card))
+
+
+def verdict_rows(earn: dict, liquidity: dict, positioning: dict) -> str:
+    """Three-layer at-a-glance strip: layer name + status pill + one line."""
+    ind = (earn or {}).get("indicators") or {}
+    overall = ind.get("overall") or {}
+    lseg = (earn or {}).get("lseg") or {}
+    d = lseg.get("direction") or {}
+    b = lseg.get("breadth") or {}
+    if overall:
+        bits = []
+        if d.get("chg_3m_pct") is not None:
+            bits.append(f"3M {d['chg_3m_pct']:+.1f}%")
+        if b.get("revision_ratio") is not None and b.get("ratio_4w") is not None:
+            bits.append(f"修正广度 {b['revision_ratio']:.2f} vs 4 周 {b['ratio_4w']:.2f}")
+        earn_verdict = {
+            "label": overall.get("label_zh", "无数据"),
+            "cls": overall.get("status", "amber"),
+            "text": "；".join(bits) or "—",
+        }
+    else:
+        earn_verdict = {"label": "无数据", "cls": "amber", "text": "盈利层尚未接入"}
+    rows = (
+        (1, "盈利 · 目的地", earn_verdict),
+        (2, "流动性 · 潮汐", liquidity),
+        (3, "仓位 · 风速", positioning),
+    )
+    return "\n".join(
+        f'<div class="verdict l{num}">'
+        f'<span class="verdict-layer"><i></i>LAYER {num:02d} <b>{escape(name)}</b></span>'
+        f'<span class="pill {escape(str(v.get("cls") or "amber"))}"><i></i>'
+        f'{escape(str(v.get("label") or "无数据"))}</span>'
+        f'<span class="verdict-text">{escape(str(v.get("text") or ""))}</span>'
+        f"</div>"
+        for num, name, v in rows
     )
 
-    return f"""
-  <section class="quality earnings">
-    <div class="quality-head">
-      <div>
-        <h2>盈利层 · 目的地</h2>
-        <div class="earn-sub">第三层：盈利是目的地，流动性与仓位只是潮汐和风速</div>
-      </div>
-      <div class="earn-head-right">
-        <span class="tag amber">周更 · {escape(str(lseg_asof or fs_asof or "—"))}</span>
-        <span class="pill {overall.get('status', 'amber')}"><i></i>{escape(overall.get('label_zh', '无数据'))}</span>
-      </div>
-    </div>
-    <div class="quality-grid earn-grid">{d_tile}{b_tile}{q_tile}</div>
-  </section>
-"""
+
+def build_layers(cards: list[str], earn: dict, ratio_series: list[float] | None = None) -> str:
+    """Page body in the video's order: earnings, liquidity, positioning."""
+    return "\n".join((
+        layer_section(1, earnings_cards(earn, ratio_series)),
+        layer_section(2, "\n".join(cards[:3])),
+        layer_section(3, "\n".join(cards[3:]), two=True),
+    ))
+
+
+def load_revision_ratios() -> list[float]:
+    """Weekly revision ratios for the breadth sparkline; missing file is fine."""
+    values: list[float] = []
+    try:
+        with (ROOT / "data/lseg_earnings_history.csv").open(encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                raw = row.get("revision_ratio")
+                if raw:
+                    values.append(float(raw))
+    except (OSError, ValueError):
+        return []
+    return values
 
 
 def signed_dollar_b(value: float, digits: int = 0) -> str:
@@ -399,7 +451,6 @@ def main() -> None:
 
     cards = [
         card(
-            "01",
             "央行方向 / 预期",
             "amber",
             "抽水中",
@@ -422,7 +473,6 @@ def main() -> None:
             "amber",
         ),
         card(
-            "02",
             "美元",
             "red",
             "走强",
@@ -441,7 +491,6 @@ def main() -> None:
             "green",
         ),
         card(
-            "03",
             "信用条件",
             "green",
             "信用稳",
@@ -460,7 +509,6 @@ def main() -> None:
             "green",
         ),
         card(
-            "04",
             "仓位与 OI",
             "amber",
             "高位回落",
@@ -479,7 +527,6 @@ def main() -> None:
             "amber",
         ),
         card(
-            "05",
             "市场广度",
             "amber",
             breadth_status,
@@ -503,23 +550,22 @@ def main() -> None:
         ),
     ]
 
-    lights = f"""
-      <span class="light"><i class="dot amber"></i>央行 <b>抽水中</b></span>
-      <span class="light"><i class="dot red"></i>美元 <b>走强</b></span>
-      <span class="light"><i class="dot green"></i>信用 <b>稳</b></span>
-      <span class="light"><i class="dot amber"></i>仓位 <b>高位回落</b></span>
-      <span class="light"><i class="dot amber"></i>广度 <b>{breadth_status}</b></span>
-    """
-
-    summary_text = (
-        "这不是全面 risk-off，而是「水位高、边际紧」：净流动性 30 日 "
-        f"{signed_dollar_b(d30_b)}，美元 20 日 {dxy_20d:+.2f} 点，2Y 比 EFFR 高 "
-        f"{spread_bp:.0f}bp，10Y 真息 {real10:.2f}% 逼近 3.0%。信用利差 {hy['value']:.2f}% 没爆，"
-        f"杠杆开始回落，广度分化（等权/大盘 6M {rsp6_txt}、小盘/大盘 6M {iwm6_txt}），"
-        f"SPY 在 200 日线下。反弹可以很急，持续性要看美元和大小盘确认。"
-        if spread_bp is not None
-        else "净流动性仍在高位，但方向在抽水；美元走强、真息逼近 3.0%，信用没爆，杠杆开始回落。"
-    )
+    liquidity_verdict = {
+        "label": title_status,
+        "cls": "amber",
+        "text": (
+            f"净流动性 30 日 {signed_dollar_b(d30_b)}；美元 20 日 {dxy_20d:+.2f}；"
+            f"HY OAS {hy['value']:.2f}%"
+        ),
+    }
+    positioning_verdict = {
+        "label": "高位回落",
+        "cls": "amber",
+        "text": (
+            f"融资余额环比 {signed_dollar_b(margin_mom_b, 1)}；"
+            f"{above}/{total} 板块站上 50 日线（{breadth_status}）"
+        ),
+    }
 
     build_utc = latest["updated_utc"]
     as_of = latest["as_of"]
@@ -528,10 +574,10 @@ def main() -> None:
     html = html.replace("<!--BUILD-->", escape(build_utc))
     html = html.replace("<!--ASOF-->", escape(as_of))
     html = html.replace("<!--SUMMARY_STATUS-->", title_status)
-    html = html.replace("<!--SUMMARY_TEXT-->", summary_text)
-    html = html.replace("<!--LIGHTS-->", lights)
-    html = html.replace("<!--CARDS-->", "\n".join(cards))
-    html = html.replace("<!--EARNINGS-->", earnings_section(earn))
+    html = html.replace(
+        "<!--VERDICTS-->", verdict_rows(earn, liquidity_verdict, positioning_verdict)
+    )
+    html = html.replace("<!--LAYERS-->", build_layers(cards, earn, load_revision_ratios()))
 
     OUT.write_text(html, encoding="utf-8")
     print(f"wrote {OUT} ({OUT.stat().st_size:,} bytes)")
@@ -542,7 +588,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>五指标 Regime 看板 · DEMO</title>
+<title>三层模型 Regime 看板 · DEMO</title>
 <style>
   :root[data-theme="dark"] {
     --bg: #080c14;
@@ -561,6 +607,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     --red: #f43f5e;
     --red-bg: rgba(244, 63, 94, 0.14);
     --blue: #38bdf8;
+    --layer1: #60a5fa;
+    --layer1-bg: rgba(96, 165, 250, 0.13);
+    --layer2: #2dd4bf;
+    --layer2-bg: rgba(45, 212, 191, 0.13);
+    --layer3: #fb923c;
+    --layer3-bg: rgba(251, 146, 60, 0.14);
     --shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
   }
   :root[data-theme="light"] {
@@ -580,6 +632,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     --red: #e11d48;
     --red-bg: rgba(225, 29, 72, 0.11);
     --blue: #0284c7;
+    --layer1: #2563eb;
+    --layer1-bg: rgba(37, 99, 235, 0.09);
+    --layer2: #0d9488;
+    --layer2-bg: rgba(13, 148, 136, 0.10);
+    --layer3: #ea580c;
+    --layer3-bg: rgba(234, 88, 12, 0.10);
     --shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.07);
   }
 
@@ -672,28 +730,57 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   .pill.amber { background: var(--amber-bg); color: var(--amber); }
   .pill.red { background: var(--red-bg); color: var(--red); }
 
-  .lights {
-    display: flex; flex-wrap: wrap; gap: 8px 16px;
-    margin-top: 14px; padding-top: 12px;
+  .l1 { --accent: var(--layer1); --accent-bg: var(--layer1-bg); }
+  .l2 { --accent: var(--layer2); --accent-bg: var(--layer2-bg); }
+  .l3 { --accent: var(--layer3); --accent-bg: var(--layer3-bg); }
+
+  .verdicts {
+    margin-top: 13px; padding-top: 2px;
     border-top: 1px solid var(--border);
   }
-  .light { display: inline-flex; align-items: center; gap: 6px; font-size: 0.73rem; color: var(--text-sec); }
-  .light b { color: var(--text); font-weight: 650; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-  .dot.green { background: var(--green); box-shadow: 0 0 0 3px var(--green-bg); }
-  .dot.amber { background: var(--amber); box-shadow: 0 0 0 3px var(--amber-bg); }
-  .dot.red { background: var(--red); box-shadow: 0 0 0 3px var(--red-bg); }
-
-  .summary-text {
-    font-size: 0.81rem; line-height: 1.7; color: var(--text-sec);
-    margin-top: 12px; max-width: 1080px;
+  .verdict {
+    display: grid; grid-template-columns: 215px 88px 1fr;
+    align-items: center; gap: 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
   }
+  .verdict:last-child { border-bottom: 0; padding-bottom: 0; }
+  .verdict-layer {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 0.69rem; font-weight: 700; color: var(--text-sec);
+    white-space: nowrap;
+  }
+  .verdict-layer i {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg);
+  }
+  .verdict-layer b { color: var(--text); font-weight: 700; }
+  .verdict-text { font-size: 0.72rem; color: var(--text-sec); line-height: 1.5; }
 
-  .cards {
+  .layer { margin-top: 20px; }
+  .layer-head {
+    display: flex; align-items: center; gap: 13px; flex-wrap: wrap;
+    margin-bottom: 11px; padding: 2px 0 2px 12px;
+    border-left: 3px solid var(--accent);
+  }
+  .layer-title { flex: 1; min-width: 240px; }
+  .layer-eyebrow {
+    font-size: 0.59rem; font-weight: 700; letter-spacing: 0.15em;
+    color: var(--accent);
+  }
+  .layer-title h2 {
+    font-size: 1.04rem; font-weight: 750; letter-spacing: -0.01em; margin-top: 1px;
+  }
+  .layer-title p {
+    font-size: 0.69rem; color: var(--text-dim); margin-top: 2px; line-height: 1.5;
+  }
+  .pill.horizon { background: var(--accent-bg); color: var(--accent); }
+  .layer-grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 11px;
   }
+  .layer-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card {
     background: var(--card);
     border: 1px solid var(--border);
@@ -702,15 +789,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    min-height: 390px;
+    min-height: 350px;
     transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
   }
   .card:hover { transform: translateY(-2px); border-color: var(--border-strong); background: var(--card-hover); }
   .card-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-  .card-num {
-    font-size: 0.63rem; font-weight: 700; color: var(--text-dim);
-    font-variant-numeric: tabular-nums;
-  }
   .card-title { font-size: 0.78rem; font-weight: 650; flex: 1; min-width: 90px; }
 
   .hero-value {
@@ -758,6 +841,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     font-size: 0.59rem; color: var(--text-dim); line-height: 1.4;
   }
   .card-foot .src { max-width: 78%; }
+  .card-foot .src.warn { color: var(--amber); }
+  .card-foot .src.bad { color: var(--red); }
   .tag {
     display: inline-block; padding: 2px 5px; border-radius: 4px;
     font-size: 0.57rem; font-weight: 700; white-space: nowrap;
@@ -765,6 +850,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   .tag.green { background: var(--green-bg); color: var(--green); }
   .tag.amber { background: var(--amber-bg); color: var(--amber); }
   .tag.red { background: var(--red-bg); color: var(--red); }
+  .tag.blue { background: var(--layer1-bg); color: var(--layer1); }
 
   .quality {
     margin-top: 14px;
@@ -789,65 +875,27 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   .q-item b { display: block; font-size: 0.8rem; margin: 7px 0 4px; }
   .q-item p { font-size: 0.7rem; line-height: 1.6; color: var(--text-sec); }
 
-  .earn-head-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .earn-sub { font-size: 0.68rem; color: var(--text-dim); margin-top: 3px; }
-  .earn-tile {
-    background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 12px 13px;
-    display: flex; flex-direction: column; gap: 5px;
-  }
-  .earn-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .earn-hero {
-    font-size: 1.55rem; font-weight: 750; letter-spacing: -0.02em;
-    font-variant-numeric: tabular-nums; margin-top: 3px;
-  }
-  .earn-hero span {
-    font-size: 0.62rem; font-weight: 600; color: var(--text-sec);
-    margin-left: 4px; letter-spacing: 0;
-  }
-  .earn-label { font-size: 0.64rem; color: var(--text-dim); }
-  .earn-metrics {
-    display: flex; flex-direction: column; gap: 3px;
-    margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--border);
-  }
-  .earn-metric {
-    display: flex; justify-content: space-between; gap: 8px;
-    font-size: 0.69rem; line-height: 1.45;
-  }
-  .earn-metric span { color: var(--text-sec); }
-  .earn-metric b {
-    color: var(--text); font-weight: 700;
-    font-variant-numeric: tabular-nums; white-space: nowrap;
-  }
-  .earn-metric b.green { color: var(--green); }
-  .earn-metric b.red { color: var(--red); }
-  .earn-metric b.amber { color: var(--amber); }
-  .earn-metric b.muted { color: var(--text-dim); }
-  .earn-read { font-size: 0.68rem; line-height: 1.55; color: var(--text-sec); margin: 4px 0 0; }
-  .earn-src { font-size: 0.62rem; color: var(--text-dim); margin-top: auto; padding-top: 6px; }
-  .earn-src.warn { color: var(--amber); }
-  .earn-src.bad { color: var(--red); }
-
   .footer {
     margin-top: 16px; padding-top: 12px;
     border-top: 1px solid var(--border);
     font-size: 0.65rem; color: var(--text-dim); line-height: 1.7;
   }
 
-  @media (max-width: 1180px) {
-    .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .card { min-height: 360px; }
+  @media (max-width: 840px) {
+    .layer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card { min-height: 330px; }
   }
   @media (max-width: 820px) {
-    .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .quality-grid { grid-template-columns: 1fr; }
     .summary-title { font-size: 1.2rem; }
   }
-  @media (max-width: 560px) {
+  @media (max-width: 720px) {
+    .verdict { grid-template-columns: 1fr auto; }
+    .verdict-text { grid-column: 1 / -1; }
+  }
+  @media (max-width: 600px) {
     .wrap { padding: 16px 14px 0; }
-    .cards { grid-template-columns: 1fr; }
+    .layer-grid, .layer-grid.two { grid-template-columns: 1fr; }
     .card { min-height: 0; }
     .hero-value { font-size: 2rem; }
   }
@@ -860,7 +908,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <div class="brand">
       <span class="brand-dot"></span>
       <div>
-        <h1>五指标 REGIME 看板 <span class="demo">DEMO</span></h1>
+        <h1>三层模型 REGIME 看板 <span class="demo">DEMO</span></h1>
         <div class="brand-sub">视频框架 × net-liquidity-dashboard 最新快照</div>
       </div>
     </div>
@@ -873,20 +921,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <section class="summary">
     <div class="summary-top">
       <div>
-        <div class="eyebrow">REGIME SUMMARY · 五指标</div>
-        <div class="summary-title">水位仍高，边际在收紧</div>
+        <div class="eyebrow">REGIME SUMMARY · 三层模型</div>
+        <div class="summary-title">盈利上修，潮汐收紧，风速高位回落</div>
       </div>
       <span class="pill amber"><i></i><!--SUMMARY_STATUS--></span>
     </div>
-    <div class="lights"><!--LIGHTS--></div>
-    <p class="summary-text"><!--SUMMARY_TEXT--></p>
+    <div class="verdicts"><!--VERDICTS--></div>
   </section>
 
-  <main class="cards">
-<!--CARDS-->
+  <main>
+<!--LAYERS-->
   </main>
-
-<!--EARNINGS-->
 
   <section class="quality">
     <div class="quality-head">
@@ -913,7 +958,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   </section>
 
   <footer class="footer">
-    五指标 REGIME DEMO · 数据来自 net-liquidity-dashboard 最新快照（<!--BUILD-->）· 不构成投资建议。<br>
+    三层模型 REGIME DEMO · 数据来自 net-liquidity-dashboard 最新快照（<!--BUILD-->）· 不构成投资建议。<br>
     生成脚本：demo/build_demo.py ·
     <a href="https://decolo.github.io/net-liquidity-dashboard/">返回主看板</a>
   </footer>

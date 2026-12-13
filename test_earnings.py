@@ -318,9 +318,8 @@ class TestDemoSection(unittest.TestCase):
     def test_missing_payload_does_not_crash(self):
         import build_demo
 
-        html = build_demo.earnings_section({})
+        html = build_demo.earnings_cards({})
         self.assertIn("尚未接入", html)
-        self.assertNotIn("<!--EARNINGS-->", html)
 
     def test_source_line_marks_stale(self):
         import build_demo
@@ -334,10 +333,75 @@ class TestDemoSection(unittest.TestCase):
     def test_full_payload_renders_values(self):
         import build_demo
 
-        html = build_demo.earnings_section(self.PAYLOAD)
-        for token in ("$408.13", "+7.0%", "+15.9%", "1.22", "1.87", "15.0%", "边际走弱"):
+        html = build_demo.earnings_cards(self.PAYLOAD)
+        for token in ("$408.13", "+7.0%", "+15.9%", "1.22", "1.87", "15.0%"):
             self.assertIn(token, html)
         self.assertNotIn("2026-12-11 · 2026-12-11", html)
+
+
+class TestLayerLayout(unittest.TestCase):
+    def test_verdict_rows_carry_layer_status(self):
+        import build_demo
+
+        liq = {"label": "中性偏紧", "cls": "amber", "text": "水位高、方向抽水"}
+        pos = {"label": "高位回落", "cls": "amber", "text": "杠杆回落"}
+        html = build_demo.verdict_rows(TestDemoSection.PAYLOAD, liq, pos)
+        for token in ("盈利 · 目的地", "流动性 · 潮汐", "仓位 · 风速",
+                      "边际走弱", "中性偏紧", "高位回落"):
+            self.assertIn(token, html)
+        self.assertIn("3M +7.0%", html)
+        self.assertIn("1.22", html)
+
+    def test_verdict_rows_without_earnings(self):
+        import build_demo
+
+        liq = {"label": "中性偏紧", "cls": "amber", "text": "水位高"}
+        pos = {"label": "高位回落", "cls": "amber", "text": "杠杆回落"}
+        html = build_demo.verdict_rows({}, liq, pos)
+        self.assertIn("无数据", html)
+        self.assertIn("尚未接入", html)
+
+    def test_layer_section_header(self):
+        import build_demo
+
+        html = build_demo.layer_section(2, "<article>card</article>")
+        self.assertIn("LAYER 02", html)
+        self.assertIn("流动性 · 潮汐", html)
+        self.assertIn("几个月", html)
+        self.assertNotIn("layer-grid two", html)
+
+        two = build_demo.layer_section(3, "x", two=True)
+        self.assertIn("LAYER 03", two)
+        self.assertIn("layer-grid two", two)
+
+    def test_build_layers_orders_the_three_layers(self):
+        import build_demo
+
+        cards = [
+            '<article data-c="liq-1">央行方向</article>',
+            '<article data-c="liq-2">美元</article>',
+            '<article data-c="liq-3">信用条件</article>',
+            '<article data-c="pos-1">仓位与 OI</article>',
+            '<article data-c="pos-2">市场广度</article>',
+        ]
+        html = build_demo.build_layers(cards, TestDemoSection.PAYLOAD)
+        for token in ("LAYER 01", "LAYER 02", "LAYER 03"):
+            self.assertIn(token, html)
+        i1, i2, i3 = (html.index(t) for t in ("LAYER 01", "LAYER 02", "LAYER 03"))
+        self.assertLess(i1, i2)
+        self.assertLess(i2, i3)
+        self.assertLess(html.index("$408.13"), i2)
+        self.assertGreater(html.index("央行方向"), i2)
+        self.assertLess(html.index("央行方向"), i3)
+        self.assertGreater(html.index("市场广度"), i3)
+        self.assertIn("layer-grid two", html)
+
+    def test_template_uses_single_layers_placeholder(self):
+        import build_demo
+
+        self.assertIn("<!--LAYERS-->", build_demo.HTML_TEMPLATE)
+        self.assertNotIn("<!--CARDS-->", build_demo.HTML_TEMPLATE)
+        self.assertNotIn("<!--EARNINGS-->", build_demo.HTML_TEMPLATE)
 
 
 class TestDiscovery(unittest.TestCase):

@@ -206,3 +206,20 @@
 - 免费 PDF 版式漂移：`--debug-text` / `--from-file` 可诊断；单源失败保留旧块。
 - LSEG 期号发现：锚点 + 周序推算 + 解析验证；失败时方向有 FactSet 代理兜底。
 - 周更数据不会冒充日更：每 tile 自己的 `as_of`，`updated_utc` 只在新数据时前进。
+
+---
+
+# 三层模型重排 demo 页（2026-12-14 计划已批准）
+
+计划文件: `~/.claude/plans/unified-exploring-hartmanis.md`
+
+## Checklist
+
+- [ ] `layer_section` 纯函数 + `LAYER_META`（标题 / 说明 / horizon）
+- [ ] 盈利层复用 `card()`：`earnings_cards` 替换 `earnings_section`，`card()` 去掉编号、转义 read/source
+- [ ] `verdict_rows` 三行摘要 + `build_layers` 按 01/02/03 拼装
+- [ ] 模板占位符合并为 `<!--LAYERS-->`（删 `<!--CARDS-->` / `<!--EARNINGS-->`）
+- [ ] CSS：层头 / 三层网格 / 2 列层 / 摘要 verdicts / 层色 token；删死样式
+- [ ] 测试：earnings_cards、verdict_rows、layer_section、build_layers 顺序、模板占位符
+- [ ] 本地构建 + chrome-cdp 截图 1440 / 900 / 560，深浅色
+- [ ] 提交推送、workflow 构建、线上验证
