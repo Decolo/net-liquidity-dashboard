@@ -215,11 +215,39 @@
 
 ## Checklist
 
-- [ ] `layer_section` 纯函数 + `LAYER_META`（标题 / 说明 / horizon）
-- [ ] 盈利层复用 `card()`：`earnings_cards` 替换 `earnings_section`，`card()` 去掉编号、转义 read/source
-- [ ] `verdict_rows` 三行摘要 + `build_layers` 按 01/02/03 拼装
-- [ ] 模板占位符合并为 `<!--LAYERS-->`（删 `<!--CARDS-->` / `<!--EARNINGS-->`）
-- [ ] CSS：层头 / 三层网格 / 2 列层 / 摘要 verdicts / 层色 token；删死样式
-- [ ] 测试：earnings_cards、verdict_rows、layer_section、build_layers 顺序、模板占位符
-- [ ] 本地构建 + chrome-cdp 截图 1440 / 900 / 560，深浅色
-- [ ] 提交推送、workflow 构建、线上验证
+- [x] `layer_section` 纯函数 + `LAYER_META`（标题 / 说明 / horizon）
+- [x] 盈利层复用 `card()`：`earnings_cards` 替换 `earnings_section`，`card()` 去掉编号、转义 read/source
+- [x] `verdict_rows` 三行摘要 + `build_layers` 按 01/02/03 拼装
+- [x] 模板占位符合并为 `<!--LAYERS-->`（删 `<!--CARDS-->` / `<!--EARNINGS-->`）
+- [x] CSS：层头 / 三层网格 / 2 列层 / 摘要 verdicts / 层色 token；删死样式
+- [x] 测试：earnings_cards、verdict_rows、layer_section、build_layers 顺序、模板占位符
+- [x] 本地构建 + chrome-cdp 截图 1440 / 900 / 560，深浅色
+- [x] 提交推送、workflow 构建、线上验证
+
+## Review (2026-12-14)
+
+**页面结构**
+- 顶部 SUMMARY 改为三层 verdict：盈利·目的地 / 流动性·潮汐 / 仓位·风速，各带状态 pill + 一句话；五颗散灯与长段落删除
+- 正文三层：LAYER 01 盈利（方向 / 修正广度 / 盈利质量）→ LAYER 02 流动性（央行 / 美元 / 信用）→ LAYER 03 仓位（仓位与 OI / 市场广度）
+- 每层带 accent 竖条、`LAYER 0N`、一句层说明、horizon pill（10–20 年 / 几个月 / 几天–几周）
+- 标题改为「三层模型 REGIME 看板」；文件名与 URL 不变
+
+**实现**
+- `layer_section` + `LAYER_META`、`verdict_rows`、`build_layers` 三个纯函数；模板占位符合并为 `<!--LAYERS-->`
+- 盈利层复用 `card()`（删除 `_earn_tile` / `earnings_section`）；`card()` 去掉编号、转义 read/source
+- 修正广度卡新增 revision-ratio sparkline（读 `data/lseg_earnings_history.csv`）
+- 层 accent 用独立 `--layer1/2/3` token，不复用状态色；`.card-foot .src.warn/.bad` 保留滞后高亮
+- 响应式：3 列 → ≤840px 2 列 → ≤600px 1 列；第三层默认 2 列
+
+**验证**
+- `.venv/bin/python -m unittest discover -p 'test_*.py'`：68 个全绿（新增 5 个：verdict_rows ×2、layer_section、build_layers 顺序、模板占位符）
+- 本地 chrome-cdp 截图 1440 / 900 / 560，深色 + 浅色：三层顺序、第三层两列、摘要三行、盈利三卡正常
+- CI run `49140511635`：completed / success（weekly、build site、demo、deploy 全过）
+- 线上 `https://decolo.github.io/net-liquidity-dashboard/five-indicator-regime.html`：HTTP 200，39,798 bytes；LAYER 01 < 02 < 03、3 行 verdict、8 张卡、`$408.13` / `15.0%` / LSEG & FactSet 日期齐全、无占位符残留
+
+**与计划的偏差**
+- 3→2 列断点从 900px 调到 840px：900px 截图发现 3 张卡的第二行只剩一张（孤儿卡），改为 840 后 900px 仍是 3 列
+- 摘要层名从「LAYER 01 · 盈利 · 目的地」改为「LAYER 01 **盈利 · 目的地**」，去掉重复中点
+
+**备注**
+- 首次线上复核时本机代理/DNS 故障（curl 000、gh unexpected EOF）；2026-12-15 网络恢复后复核通过
