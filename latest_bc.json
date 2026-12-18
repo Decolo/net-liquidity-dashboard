@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-17 02:03 UTC",
+  "updated_utc": "2026-12-18 01:13 UTC",
   "layer": "B/C auto slice (partial)",
   "coverage": {
     "included": [
@@ -30,26 +30,26 @@
     "BAMLH0A0HYM2": {
       "name": "HY OAS (ICE BofA)",
       "layer": "B-credit",
-      "as_of": "2026-12-15",
-      "value": 3.91,
-      "chg_5d": 0.31,
-      "chg_20d": 0.48
+      "as_of": "2026-12-16",
+      "value": 3.89,
+      "chg_5d": 0.24,
+      "chg_20d": 0.42
     },
     "BAMLC0A0CM": {
       "name": "IG OAS (ICE BofA)",
       "layer": "B-credit",
-      "as_of": "2026-12-15",
+      "as_of": "2026-12-16",
       "value": 1.03,
       "chg_5d": 0.08,
-      "chg_20d": 0.11
+      "chg_20d": 0.1
     },
     "VIXCLS": {
       "name": "VIX",
       "layer": "C-vol",
-      "as_of": "2026-12-15",
-      "value": 25.4,
-      "chg_5d": 3.57,
-      "chg_20d": -0.06
+      "as_of": "2026-12-16",
+      "value": 23.77,
+      "chg_5d": 3.04,
+      "chg_20d": -0.79
     },
     "DTWEXBGS": {
       "name": "Broad USD (DTWEXBGS)",
@@ -62,26 +62,26 @@
     "T10Y2Y": {
       "name": "10Y-2Y curve",
       "layer": "B-curve",
-      "as_of": "2026-12-16",
-      "value": 0.19,
-      "chg_5d": 0.05,
-      "chg_20d": -0.11
+      "as_of": "2026-12-17",
+      "value": 0.18,
+      "chg_5d": 0.03,
+      "chg_20d": -0.09
     },
     "DFII10": {
       "name": "10Y real interest rate (TIPS)",
       "layer": "B-real-rate",
-      "as_of": "2026-12-15",
-      "value": 2.77,
-      "chg_5d": -0.11,
-      "chg_20d": -0.15
+      "as_of": "2026-12-16",
+      "value": 2.81,
+      "chg_5d": 0.0,
+      "chg_20d": -0.08
     },
     "T10YIE": {
       "name": "10Y breakeven inflation",
       "layer": "D-inflation",
-      "as_of": "2026-12-16",
-      "value": 2.09,
-      "chg_5d": -0.02,
-      "chg_20d": -0.12
+      "as_of": "2026-12-17",
+      "value": 2.13,
+      "chg_5d": 0.0,
+      "chg_20d": -0.06
     },
     "CPILFESL": {
       "name": "Core CPI (ex food & energy)",
@@ -124,10 +124,10 @@
     "MOVE": {
       "name": "ICE BofA MOVE Index",
       "layer": "B-rates-vol",
-      "as_of": "2026-12-16",
-      "value": 86.56,
-      "chg_5d": -2.1777,
-      "chg_20d": -15.3177
+      "as_of": "2026-12-17",
+      "value": 87.84,
+      "chg_5d": 1.7518,
+      "chg_20d": -10.3082
     }
   },
   "read_hints": {
@@ -147,9 +147,9 @@
   },
   "funding": {
     "fin_cp_bill_bp": {
-      "as_of": "2026-12-15",
-      "value_bp": 7.0,
-      "chg_5d_bp": 1.0,
+      "as_of": "2026-12-16",
+      "value_bp": 8.0,
+      "chg_5d_bp": 18.0,
       "chg_20d_bp": 0.0
     },
     "nonfin_cp_bill_bp": {
@@ -159,13 +159,11 @@
       "chg_20d_bp": -0.0
     },
     "foreign_official_rrp": {
-      "as_of": "2026-12-09",
+      "as_of": "2026-12-16",
       "value_B": 329.6,
-      "chg_4w_B": -6.5
+      "chg_4w_B": 12.9
     }
   },
-  "heuristic_flags": [
-    "VIX_ge_25"
-  ],
+  "heuristic_flags": [],
   "disclaimer": "Heuristic flags are teaching aids only. B buybacks/flows tracked separately (see latest_buybacks.json); true XCCY basis and C microstructure are NOT in this feed."
 }
