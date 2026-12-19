@@ -43,6 +43,8 @@ import pandas as pd
 import requests
 import yfinance as yf
 
+import fallback_sources
+
 FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
 START = "2020-01-01"
 OUT_DIR = Path(__file__).parent / "charts"
@@ -80,12 +82,25 @@ FUNDING = {
 
 
 def fetch_fred(series: str) -> pd.Series:
-    r = requests.get(FRED_CSV.format(series=series), timeout=30)
-    r.raise_for_status()
-    df = pd.read_csv(io.StringIO(r.text), parse_dates=["observation_date"], na_values=".")
-    df = df.rename(columns={"observation_date": "date", series: "value"})
-    df = df.dropna().set_index("date").sort_index()
-    return df["value"].astype(float)
+    """FRED CSV first; on failure fall back to an official free alternative.
+
+    FRED started returning 403 to both this host and GitHub Actions on
+    2026-12-19, which froze the whole B/C layer. Series without an alternative
+    (ICE BofA OAS, Kim-Wright term premium, broad dollar) still raise.
+    """
+    try:
+        r = requests.get(FRED_CSV.format(series=series), timeout=30)
+        r.raise_for_status()
+        df = pd.read_csv(io.StringIO(r.text), parse_dates=["observation_date"], na_values=".")
+        df = df.rename(columns={"observation_date": "date", series: "value"})
+        df = df.dropna().set_index("date").sort_index()
+        return df["value"].astype(float)
+    except Exception as exc:
+        alt = fallback_sources.fallback(series)
+        if alt is None or alt.empty:
+            raise
+        print(f"  [fallback] {series}: FRED failed ({type(exc).__name__}), using alternative source")
+        return alt
 
 
 def fetch_move() -> pd.Series:
@@ -112,9 +127,13 @@ def styled_ax(ax: plt.Axes) -> None:
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
 
 
-def plot_bc_panel(data: dict[str, pd.Series]) -> Path:
-    order = ["BAMLH0A0HYM2", "VIXCLS", "DTWEXBGS", "T10Y2Y"]
-    colors = ["#f85149", "#a371f7", "#3fb950", "#f0b429"]
+def plot_bc_panel(data: dict[str, pd.Series]) -> Path | None:
+    order = [c for c in ("BAMLH0A0HYM2", "VIXCLS", "DTWEXBGS", "T10Y2Y") if c in data]
+    if not order:
+        return None
+    palette = {"BAMLH0A0HYM2": "#f85149", "VIXCLS": "#a371f7",
+               "DTWEXBGS": "#3fb950", "T10Y2Y": "#f0b429"}
+    colors = [palette[c] for c in order]
     fig, axes = plt.subplots(len(order), 1, figsize=(12, 11), sharex=True)
     fig.patch.set_facecolor(BG)
 
@@ -152,10 +171,13 @@ def plot_bc_panel(data: dict[str, pd.Series]) -> Path:
 
 def compute_cp_spreads(funding: dict[str, pd.Series]) -> dict[str, pd.Series]:
     """CP − 3M T-bill spreads in bp, aligned on common dates."""
-    bill = funding["DTB3"].dropna()
+    bill = funding.get("DTB3", pd.Series(dtype=float)).dropna()
     out: dict[str, pd.Series] = {}
     for code, label in (("DCPF3M", "fin_cp_bill_bp"), ("DCPN3M", "nonfin_cp_bill_bp")):
-        cp = funding[code].dropna()
+        cp = funding.get(code, pd.Series(dtype=float)).dropna()
+        if cp.empty or bill.empty:
+            out[label] = pd.Series(dtype=float)
+            continue
         both = cp.index.intersection(bill.index)
         if len(both) == 0:
             out[label] = pd.Series(dtype=float)
@@ -191,10 +213,11 @@ def plot_funding_stress(funding: dict[str, pd.Series], spreads: dict[str, pd.Ser
     for txt in leg.get_texts():
         txt.set_color(FG)
 
-    fro = funding["WLRRAFOIAL"].dropna() / 1000  # $M → $B
-    fro = fro[fro.index >= pd.Timestamp(START)]
-    ax2.plot(fro.index, fro.values, color="#58a6ff", linewidth=1.6)
-    ax2.fill_between(fro.index, fro.values, color="#58a6ff", alpha=0.12)
+    fro = funding.get("WLRRAFOIAL", pd.Series(dtype=float)).dropna() / 1000  # $M → $B
+    if not fro.empty:
+        fro = fro[fro.index >= pd.Timestamp(START)]
+        ax2.plot(fro.index, fro.values, color="#58a6ff", linewidth=1.6)
+        ax2.fill_between(fro.index, fro.values, color="#58a6ff", alpha=0.12)
     styled_ax(ax2)
     ax2.set_ylabel("$B", color=FG)
     ax2.set_title(
@@ -308,7 +331,7 @@ def write_status(
             "chg_5d_bp": _chg(s, 5),
             "chg_20d_bp": _chg(s, 20),
         }
-    fro = funding["WLRRAFOIAL"].dropna()
+    fro = funding.get("WLRRAFOIAL", pd.Series(dtype=float)).dropna()
     if not fro.empty:
         fro_chg = _chg(fro, 4)
         fund_block["foreign_official_rrp"] = {
@@ -319,8 +342,8 @@ def write_status(
     payload["funding"] = fund_block
 
     # Simple joint flags (heuristic only)
-    hy = data["BAMLH0A0HYM2"].dropna()
-    vix = data["VIXCLS"].dropna()
+    hy = data.get("BAMLH0A0HYM2", pd.Series(dtype=float)).dropna()
+    vix = data.get("VIXCLS", pd.Series(dtype=float)).dropna()
     flags = []
     if not hy.empty and float(hy.iloc[-1]) >= 4.5:
         flags.append("HY_OAS_elevated_ge_4.5")
@@ -351,11 +374,11 @@ def write_status(
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
     # Write trailing 180-day B/C series for interactive ECharts
-    hy_s = data["BAMLH0A0HYM2"].dropna()
-    ig_s = data["BAMLC0A0CM"].dropna()
-    real_s = data["DFII10"].dropna() if "DFII10" in data else pd.Series(dtype=float)
-    tp_s = data["THREEFYTP10"].dropna() if "THREEFYTP10" in data else pd.Series(dtype=float)
-    vix_s = data["VIXCLS"].dropna()
+    hy_s = data.get("BAMLH0A0HYM2", pd.Series(dtype=float)).dropna()
+    ig_s = data.get("BAMLC0A0CM", pd.Series(dtype=float)).dropna()
+    real_s = data.get("DFII10", pd.Series(dtype=float)).dropna()
+    tp_s = data.get("THREEFYTP10", pd.Series(dtype=float)).dropna()
+    vix_s = data.get("VIXCLS", pd.Series(dtype=float)).dropna()
     mv_s = move.dropna() if move is not None else pd.Series(dtype=float)
 
     bc_idx = hy_s.index.union(vix_s.index)
@@ -366,6 +389,9 @@ def write_status(
     if not mv_s.empty:
         bc_idx = bc_idx.union(mv_s.index)
     bc_idx = bc_idx.sort_values()[-180:]
+    if bc_idx.empty:
+        print("  (no B/C series available — keeping previous data/bc_series_180d.json)")
+        return payload
 
     hy_re = hy_s.reindex(bc_idx).ffill()
     ig_re = ig_s.reindex(bc_idx).ffill()
@@ -387,9 +413,27 @@ def write_status(
         })
     data_dir = ROOT / "data"
     data_dir.mkdir(exist_ok=True)
-    (data_dir / "bc_series_180d.json").write_text(
-        json.dumps(bc_rows, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+    series_path = data_dir / "bc_series_180d.json"
+
+    # Stale-not-missing: a series whose source failed this run keeps its last
+    # good value for dates already on file, instead of being wiped to null.
+    try:
+        prev = {r.get("d"): r for r in json.loads(series_path.read_text(encoding="utf-8"))}
+    except Exception:
+        prev = {}
+    kept = 0
+    for row in bc_rows:
+        old = prev.get(row["d"])
+        if not old:
+            continue
+        for key in ("hy", "ig", "real10y", "tp10", "vix", "move"):
+            if row[key] is None and old.get(key) is not None:
+                row[key] = old[key]
+                kept += 1
+    if kept:
+        print(f"  (kept {kept} last-good values for series whose source failed)")
+
+    series_path.write_text(json.dumps(bc_rows, ensure_ascii=False) + "\n", encoding="utf-8")
     return payload
 
 
@@ -397,7 +441,11 @@ def main() -> int:
     print("Fetching B/C FRED slice...")
     data: dict[str, pd.Series] = {}
     for code, meta in SERIES.items():
-        s = fetch_fred(code)
+        try:
+            s = fetch_fred(code)
+        except Exception as exc:
+            print(f"  SKIP {code}: {type(exc).__name__} (no alternative source)")
+            continue
         data[code] = s
         print(
             f"  {code:14s} {len(s):>5} pts  "
@@ -414,7 +462,11 @@ def main() -> int:
     print("Fetching funding stress slice (CP, bills, foreign RRP)...")
     funding: dict[str, pd.Series] = {}
     for code, meta in FUNDING.items():
-        s = fetch_fred(code)
+        try:
+            s = fetch_fred(code)
+        except Exception as exc:
+            print(f"  SKIP {code}: {type(exc).__name__} (no alternative source)")
+            continue
         funding[code] = s
         print(
             f"  {code:14s} {len(s):>5} pts  "
@@ -428,7 +480,7 @@ def main() -> int:
 
     print("Rendering bc_panel.png...")
     out = plot_bc_panel(data)
-    print(f"  wrote {out}")
+    print(f"  wrote {out}" if out else "  (skipped — no plottable series)")
     print("Rendering funding_stress.png...")
     out2 = plot_funding_stress(funding, spreads)
     print(f"  wrote {out2}")
