@@ -251,3 +251,98 @@
 
 **备注**
 - 首次线上复核时本机代理/DNS 故障（curl 000、gh unexpected EOF）；2026-12-15 网络恢复后复核通过
+
+---
+
+# 第 3 站加 IG 保费 + 期限溢价（2026-12-16 计划已批准）
+
+背景：Jin 的「长期水价」镜头里，信用分层（IG 先走 vs HY 后走）和期限溢价是主看板缺的两块。
+IG OAS 数据其实已抓（`update_bc.py` 有 BAMLC0A0CM，`latest_bc.json` / `bc_series_180d.json` 都有 `ig`），
+只是 `build_series()` 没往 series.json 传、页面没画。期限溢价需新抓 FRED THREEFYTP10。
+
+## Checklist
+
+- [x] `update_bc.py`：SERIES 加 `THREEFYTP10`（layer `B-term-premium`）+ read_hints + 180d 行加 `tp10`
+- [x] `server.py`：`build_snapshot()` summary 加 `term_premium`
+- [x] `build_site.py`：`build_series()` 透传 `ig` / `tp10` 到 series.json rows
+- [x] `web/index.html`：第 3 站切换按钮加「好公司保费」(data-mode="ig")；副标题加期限溢价
+- [x] `web/index.html`：`renderCharts()` 加 `cardModes.credit === 'ig'` 分支（IG 左轴 / HY 右轴）
+- [x] 跑 `update_bc.py` + `build_site.py`，确认 ig/tp10 落盘
+- [x] 浏览器验证三个模式切换 + 副标题数值
+
+## 数据源实测（2026-12-16）
+
+| 指标 | 源 | 状态 |
+|------|-----|------|
+| 期限溢价 | FRED `THREEFYTP10`（Kim-Wright 口径） | ✓ 免 key，9632 行，最新 2026-12-04（滞后约 1 周） |
+| IG OAS | FRED `BAMLC0A0CM` | ✓ 已在抓，12-14 = 1.01 |
+| swap spread | FRED `DSWP10` | ✗ 2016-10-28 停更；CME 结算页 403 封 IP |
+| ACM 期限溢价 | NY Fed | ✗ 页面 302→404，API 400；用 THREEFYTP10 替代 |
+| OAT-Bund 日频 | ECB FM 数据流 | ✗ 7 维 series key 未试通；FRED 月频可用 |
+
+## Review (2026-12-16)
+
+**改动**
+- `update_bc.py`：SERIES 加 `THREEFYTP10`（layer `B-term-premium`）+ read_hints；`bc_series_180d.json` 行加 `tp10`
+- `server.py`：`build_snapshot()` summary 加 `term_premium`
+- `build_site.py`：`build_series()` 透传 `ig` / `tp10`（原来 ig 抓了但没往 series.json 传）
+- `web/index.html`：第 3 站按钮 2 个 → 3 个（违约保费 / 好公司保费 / 10年真利息）；新增 `ig` 分支（IG 左轴 + HY 右轴双轴）；`c3-sub` / `p3-sub` 加 IG 与期限溢价
+
+**实测数值（2026-12-15/16）**
+- IG OAS 1.01% · HY 3.85% · 期限溢价 0.9048%（FRED 12-04，滞后约 1 周）· 真息 2.79% · MOVE 92.16
+- `data/bc_series_180d.json`：ig 180/180 非空、tp10 180/180 非空
+- `site/api/series.json` 末行：`{'d':'2026-12-15','hy':3.85,'ig':1.01,'real10y':2.79,'tp10':0.9048,'move':92.16,'vix':24.61}`
+
+**验证**
+- `.venv/bin/python -m unittest discover -p 'test_*.py'`：68 个全绿
+- `site/index.html` 与 `web/index.html` 逐字节相同（build_site 是 verbatim copy）
+- 本地 `python3 -m http.server` 起站，浏览器实测：三个按钮齐全；`ig` 模式两条序列各 180 点；`real` / `hy` 模式未受影响（MOVE 132 点，因 Yahoo 只给 6mo）
+- 截图确认 ig 模式双轴渲染正常（左 0.6–1.6% / 右 2.3–4.8%）
+
+**备注**
+- 期限溢价用 Kim-Wright 口径（THREEFYTP10），NY Fed ACM 页面 302→404、markets API 400，无免费端点
+- swap spread 无免费源（DSWP10 停更 2016、CME 结算页 403），未接入
+- 未 commit、未 push：等确认后再提交
+
+---
+
+# update_cds.py 接入日常 + 本机 FRED 限流（2026-12-16）
+
+## Checklist
+
+- [x] `jobs.json` daily 桶加 `update_cds.py`
+- [x] `requirements.txt` 加 `scipy>=1.10`（脚本 `from scipy.stats import norm`，CI 没装会 ImportError → 静默失败）
+- [x] 跑一次 `update_cds.py` 验证能出数（旧版备份 `/tmp/latest_cds.backup-20261216.json`）
+- [ ] 是否把 cds 层接进页面（`server.py` JSON_FILES → `build_site.py` 透传 → `web/index.html` 渲染）—— 待用户拍板
+- [ ] 是否 commit / push —— 待用户拍板
+
+## Review (2026-12-16)
+
+**CDS 代理实测（2026-12-15 17:29 UTC，Merton 模型 + 2026-07 校准）**
+
+| 代码 | 7月 CDS | 现在 CDS | 变化 | 杠杆% |
+|------|---------|----------|------|-------|
+| ORCL | 192.5 | 202.7 | +10 | 31.4 |
+| NVDA | 12.1 | 40.4 | +28 | 0.4 |
+| META | 105.4 | 61.1 | -44 | 5.4 |
+| AMZN | 74.1 | 44.2 | -30 | 5.3 |
+| MSFT | 52.6 | 24.0 | -29 | 1.8 |
+| AAPL | 18.6 | 6.7 | -12 | 1.7 |
+| GOOGL | 46.6 | 42.6 | -4 | 3.7 |
+
+大科技均值 60.2bp，剔除 ORCL 36.5bp。新增 flag `orcl_cds_ge_200bp`。
+
+**局限**：不是市场报价（Merton + DD→CDS 经验映射，校准锚在 ORCL/MSFT 三个参考点，绝对值自指）；名单没有 neocloud；校准仍是 2026-07 那套。
+
+**事故：本机 FRED 限流**
+
+跑 `run_jobs.py daily` 时 `update.py` / `update_bc.py` / `update_h8.py` / `update_cds.py` 四个 exit=1，
+报 `403 Client Error: Forbidden for url: fredgraph.csv`。原因：同一会话里为了探「长期水价有没有免费源」，
+对 FRED 连发约 50–60 次（批量试 series ID + `update_bc.py` 的 15 个 + 拉全历史 CSV），其中一批还带了浏览器 UA。
+23:31 复测仍 403。
+
+- 数据文件未损坏：`latest_bc.json`（含 THREEFYTP10）、`latest_cds.json`（12-15 17:29）、`site/` 全部完好，脚本在写盘前就失败
+- CI 从 GitHub IP 跑，不受影响，线上照常日更
+- 已停手不再重试，重试只会延长封禁
+
+**规则**：探源时小批量试、不带浏览器 UA、不拉全历史 CSV；已 403 就停手。

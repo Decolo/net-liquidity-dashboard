@@ -47,6 +47,7 @@ JSON_FILES = {
     "bond": ROOT / "latest_bond_issuance.json",
     "lev_etf": ROOT / "latest_lev_etf.json",
     "earnings": ROOT / "latest_earnings.json",
+    "cds": ROOT / "latest_cds.json",
     "holdings": ROOT / "latest_holdings_liq.json",
 }
 
@@ -79,6 +80,7 @@ def build_snapshot() -> Dict[str, Any]:
         "sofr_minus_iorb_bp_5d_avg": a.get("sofr_minus_iorb_bp_5d_avg"),
         "hy_oas": s("BAMLH0A0HYM2"),
         "ig_oas": s("BAMLC0A0CM"),
+        "term_premium": s("THREEFYTP10"),
         "vix": s("VIXCLS"),
         "t10y2y": s("T10Y2Y"),
         "margin_debt_T": (layers.get("finra") or {}).get("margin_debt_t") if isinstance(layers.get("finra"), dict) else None,

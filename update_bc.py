@@ -60,6 +60,7 @@ SERIES = {
     "DTWEXBGS": {"name": "Broad USD (DTWEXBGS)", "unit": "index", "layer": "B-dollar"},
     "T10Y2Y": {"name": "10Y-2Y curve", "unit": "pct", "layer": "B-curve"},
     "DFII10": {"name": "10Y real interest rate (TIPS)", "unit": "pct", "layer": "B-real-rate"},
+    "THREEFYTP10": {"name": "10Y term premium (Kim-Wright)", "unit": "pct", "layer": "B-term-premium"},
     "T10YIE": {"name": "10Y breakeven inflation", "unit": "pct", "layer": "D-inflation"},
     "CPILFESL": {"name": "Core CPI (ex food & energy)", "unit": "index", "layer": "D-inflation"},
     "DEXKOUS": {"name": "USD/KRW", "unit": "fx", "layer": "E-fx"},
@@ -252,6 +253,7 @@ def write_status(
             "VIXCLS": "Higher vol = C-layer mechanical de-risk risk up",
             "DTWEXBGS": "Broad dollar; NOT bank reserves (see A-layer)",
             "T10Y2Y": "Curve; context for risk appetite / growth pricing",
+            "THREEFYTP10": "10Y term premium (Kim-Wright); the extra yield investors demand for holding duration — the long-end 'price of money' that a rates-vol shock reprices first. Weekly lag ~1 week; ACM (NY Fed) has no working free endpoint",
             "T10YIE": "10Y breakeven inflation = market inflation expectations; rising = long-end pressure",
             "CPILFESL": "Core CPI (monthly); use yoy_pct — the 20-50bps memory/software contribution shows up here",
             "DEXKOUS": "USD/KRW; won strength alongside yen = coordinated intervention wave",
@@ -352,12 +354,15 @@ def write_status(
     hy_s = data["BAMLH0A0HYM2"].dropna()
     ig_s = data["BAMLC0A0CM"].dropna()
     real_s = data["DFII10"].dropna() if "DFII10" in data else pd.Series(dtype=float)
+    tp_s = data["THREEFYTP10"].dropna() if "THREEFYTP10" in data else pd.Series(dtype=float)
     vix_s = data["VIXCLS"].dropna()
     mv_s = move.dropna() if move is not None else pd.Series(dtype=float)
 
     bc_idx = hy_s.index.union(vix_s.index)
     if not real_s.empty:
         bc_idx = bc_idx.union(real_s.index)
+    if not tp_s.empty:
+        bc_idx = bc_idx.union(tp_s.index)
     if not mv_s.empty:
         bc_idx = bc_idx.union(mv_s.index)
     bc_idx = bc_idx.sort_values()[-180:]
@@ -365,6 +370,7 @@ def write_status(
     hy_re = hy_s.reindex(bc_idx).ffill()
     ig_re = ig_s.reindex(bc_idx).ffill()
     real_re = real_s.reindex(bc_idx).ffill() if not real_s.empty else pd.Series(index=bc_idx, dtype=float)
+    tp_re = tp_s.reindex(bc_idx).ffill() if not tp_s.empty else pd.Series(index=bc_idx, dtype=float)
     vix_re = vix_s.reindex(bc_idx).ffill()
     mv_re = mv_s.reindex(bc_idx).ffill() if not mv_s.empty else pd.Series(index=bc_idx, dtype=float)
 
@@ -375,6 +381,7 @@ def write_status(
             "hy": None if pd.isna(hy_re.loc[ts]) else round(float(hy_re.loc[ts]), 2),
             "ig": None if pd.isna(ig_re.loc[ts]) else round(float(ig_re.loc[ts]), 2),
             "real10y": None if pd.isna(real_re.loc[ts]) else round(float(real_re.loc[ts]), 2),
+            "tp10": None if pd.isna(tp_re.loc[ts]) else round(float(tp_re.loc[ts]), 4),
             "vix": None if pd.isna(vix_re.loc[ts]) else round(float(vix_re.loc[ts]), 2),
             "move": None if pd.isna(mv_re.loc[ts]) else round(float(mv_re.loc[ts]), 2),
         })

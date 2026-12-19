@@ -6,7 +6,8 @@
     "update_h8.py",
     "update_buybacks.py",
     "update_breadth.py",
-    "update_lev_etf.py"
+    "update_lev_etf.py",
+    "update_cds.py"
   ],
   "session": [
     "holdings_liquidity_snapshot.py"

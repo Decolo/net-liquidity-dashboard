@@ -224,7 +224,9 @@ def build_series(snap: dict, history: list) -> dict:
         "effr": None,
         "tgcr": None,
         "hy": None,
+        "ig": None,
         "real10y": None,
+        "tp10": None,
         "move": None,
         "vix": None,
     }
@@ -270,8 +272,16 @@ def build_series(snap: dict, history: list) -> dict:
         elif hr.get("hy_oas") is not None:
             last["hy"] = round(float(hr["hy_oas"]), 2)
 
+        if br.get("ig") is not None:
+            last["ig"] = round(float(br["ig"]), 2)
+        elif hr.get("ig_oas") is not None:
+            last["ig"] = round(float(hr["ig_oas"]), 2)
+
         if br.get("real10y") is not None:
             last["real10y"] = round(float(br["real10y"]), 2)
+
+        if br.get("tp10") is not None:
+            last["tp10"] = round(float(br["tp10"]), 4)
 
         if br.get("move") is not None:
             last["move"] = round(float(br["move"]), 2)
@@ -295,7 +305,9 @@ def build_series(snap: dict, history: list) -> dict:
             "tgcr": last["tgcr"],
             "srf_B": round(float(ar.get("srf_B") or 0.0), 2),
             "hy": last["hy"],
+            "ig": last["ig"],
             "real10y": last["real10y"] if last["real10y"] is not None else s.get("real10y_pct"),
+            "tp10": last["tp10"] if last["tp10"] is not None else s.get("term_premium"),
             "move": last["move"],
             "vix": last["vix"],
         })
@@ -320,6 +332,7 @@ STALE_LIMITS_DAYS = {
     "bond": 14,
     "finra": 60,    # 月度
     "earnings": 10, # 周报，留 3 天缓冲
+    "cds": 7,
 }
 
 LAYER_LABELS_ZH = {
@@ -332,6 +345,7 @@ LAYER_LABELS_ZH = {
     "bond": "科技债发行",
     "finra": "FINRA 融资余额",
     "earnings": "盈利层 EPS/修正/利润率",
+    "cds": "CDS 代理（模型估算，非市场报价）",
 }
 
 

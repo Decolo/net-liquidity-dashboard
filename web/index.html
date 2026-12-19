@@ -596,7 +596,9 @@
           <div class="head-right">
             <div class="mini-seg" data-card="credit">
               <button data-mode="hy" class="active">违约保费</button>
+              <button data-mode="ig">好公司保费</button>
               <button data-mode="real">10年真利息</button>
+              <button data-mode="cds">AI巨头CDS</button>
             </div>
             <span class="badge green" id="c3-badge">—</span>
           </div>
@@ -689,6 +691,7 @@
 
     let IS_SERVER = false;
     let SERIES_ROWS = [];
+    let SNAP = {};
     let currentDays = 180;
     const cardModes = { water: 'net', price: 'iorb', credit: 'hy' };
     const charts = {};
@@ -831,14 +834,16 @@
       // Card 3 & Pipe 3: Credit, MOVE & 10Y Real Rate Gravity
       const moveVal = s.move ?? lastRow.move;
       const real10y = s.real10y_pct ?? lastRow.real10y;
+      const ig = s.ig_oas ?? lastRow.ig;
+      const tp10 = s.term_premium ?? lastRow.tp10;
       const cTone = (hy != null && hy >= 4.5) ? 'red' : ((hy != null && hy >= 4.0) || (moveVal != null && moveVal >= 115) || (real10y != null && real10y >= 2.5) ? 'amber' : 'green');
       const cWord = (hy != null && hy >= 4.5) ? '信贷收紧' : ((hy != null && hy >= 4.0) ? '利差抬头' : ((real10y != null && real10y >= 2.5) ? '信贷稳·真息高' : '安全平稳'));
       setDot($('p3-dot'), cTone);
       setBadge($('c3-badge'), cWord, cTone);
       $('p3-val').textContent = `保费 ${fmt(hy, 2)}% · ${cWord}`;
-      $('p3-sub').textContent = `10年真利息 ${fmt(real10y, 2)}% · MOVE ${fmt(moveVal, 1)}`;
+      $('p3-sub').textContent = `10年真利息 ${fmt(real10y, 2)}% · 期限溢价 ${fmt(tp10, 2)}% · MOVE ${fmt(moveVal, 1)}`;
       $('c3-big').textContent = `${fmt(hy, 2)}%`;
-      $('c3-sub').textContent = `烂公司违约保费(HY) · 10年真利息(实际利率) ${fmt(real10y, 2)}%(经验红线3.0%) · 债市心跳 ${fmt(moveVal, 1)}`;
+      $('c3-sub').textContent = `烂公司违约保费(HY) · 好公司(IG) ${fmt(ig, 2)}% · 10年期限溢价 ${fmt(tp10, 2)}% · 10年真利息 ${fmt(real10y, 2)}%(红线3.0%) · 债市心跳 ${fmt(moveVal, 1)}`;
       $('c3-analogy').textContent = (hy != null && hy < 4.2 && real10y != null && real10y >= 2.5)
         ? `比喻：企业违约保险不贵（未爆雷），但扣掉通胀后的10年真利息高达 ${fmt(real10y, 2)}%，像地心引力一样压制高估值科技股与黄金。`
         : ((hy != null && hy < 4.2)
@@ -1185,7 +1190,115 @@
         }, true);
       }
 
-      if (cardModes.credit === 'real') {
+      if (cardModes.credit === 'cds') {
+        const cdsLayer = (SNAP.layers && SNAP.layers.cds) || {};
+        const res = Array.isArray(cdsLayer.results)
+          ? cdsLayer.results.slice().sort((a, b) => (b.cds_bp || 0) - (a.cds_bp || 0))
+          : [];
+        $('c3-read').textContent = res.length
+          ? '读图：模型估算的违约保险价(bp)，不是市场报价——只看排序和方向，绝对值锚在 2026-07 校准点上'
+          : 'CDS 代理层暂无数据';
+        charts.credit.setOption({
+          tooltip: {
+            ...baseTooltip(),
+            axisPointer: { type: 'shadow' },
+            formatter: (params) => {
+              const r = res[params[0].dataIndex];
+              if (!r) return '';
+              return `<b>${r.name} (${r.ticker})</b><br/>模型估算 CDS：<b>${r.cds_bp} bp</b><br/>违约距离 DD：${r.distance_to_default}<br/>杠杆：${r.leverage_pct}%`;
+            }
+          },
+          legend: { show: false },
+          grid: { left: 62, right: 56, top: 20, bottom: 26 },
+          xAxis: {
+            type: 'value',
+            splitLine: { lineStyle: { color: gridLine } },
+            axisLabel: { color: textDim, fontSize: 11, formatter: '{value}bp' }
+          },
+          yAxis: {
+            type: 'category',
+            data: res.map(r => r.ticker),
+            axisLine: { lineStyle: { color: cssVar('--border') } },
+            axisTick: { show: false },
+            axisLabel: { color: textDim, fontSize: 11 }
+          },
+          series: [{
+            name: '模型估算 CDS(bp)',
+            type: 'bar',
+            barMaxWidth: 18,
+            label: { show: true, position: 'right', color: textDim, fontSize: 11, formatter: '{c}bp' },
+            data: res.map(r => ({
+              value: r.cds_bp,
+              itemStyle: {
+                color: r.cds_bp >= 200 ? '#f43f5e' : (r.cds_bp >= 100 ? '#f59e0b' : '#14b8a6'),
+                borderRadius: [0, 3, 3, 0]
+              }
+            }))
+          }]
+        }, true);
+      } else if (cardModes.credit === 'ig') {
+        $('c3-read').textContent = '读图：青线=好公司(IG)保费左轴，紫线=烂公司(HY)保费右轴；信用压力通常先从 IG 抬头，再到 HY 爆点';
+        charts.credit.setOption({
+          tooltip: {
+            ...baseTooltip(),
+            formatter: (params) => {
+              const r = rows[params[0].dataIndex];
+              return `<b>${r.d}</b><br/>好公司违约保费 (IG)：<b>${r.ig != null ? r.ig + '%' : '—'}</b><br/>烂公司违约保费 (HY)：<b>${r.hy != null ? r.hy + '%' : '—'}</b><br/>10年期限溢价：<b>${r.tp10 != null ? r.tp10 + '%' : '—'}</b>`;
+            }
+          },
+          legend: {
+            top: 0, right: 0, itemWidth: 12, itemHeight: 8,
+            textStyle: { color: textDim, fontSize: 11 },
+            data: ['好公司保费 IG(%)', '烂公司保费 HY(%)']
+          },
+          grid: { left: 44, right: 44, top: 32, bottom: 26 },
+          xAxis: baseAxis(dates),
+          yAxis: [
+            {
+              type: 'value',
+              min: (v) => Math.min(0.6, Math.floor((v.min - 0.1) * 10) / 10),
+              max: (v) => Math.max(1.6, Math.ceil((v.max + 0.1) * 10) / 10),
+              splitLine: { lineStyle: { color: gridLine } },
+              axisLabel: { color: textDim, fontSize: 11, formatter: '{value}%' }
+            },
+            {
+              type: 'value',
+              min: (v) => Math.min(2.3, Math.floor((v.min - 0.2) * 10) / 10),
+              max: (v) => Math.max(4.8, Math.ceil((v.max + 0.3) * 10) / 10),
+              splitLine: { show: false },
+              axisLabel: { color: textDim, fontSize: 11, formatter: '{value}%' }
+            }
+          ],
+          series: [
+            {
+              name: '好公司保费 IG(%)',
+              type: 'line',
+              yAxisIndex: 0,
+              smooth: true,
+              showSymbol: false,
+              connectNulls: true,
+              lineStyle: { width: 2.8, color: '#14b8a6' },
+              areaStyle: {
+                color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                  { offset: 0, color: 'rgba(20, 184, 166, 0.22)' },
+                  { offset: 1, color: 'rgba(20, 184, 166, 0.0)' }
+                ])
+              },
+              data: rows.map(r => r.ig)
+            },
+            {
+              name: '烂公司保费 HY(%)',
+              type: 'line',
+              yAxisIndex: 1,
+              smooth: true,
+              showSymbol: false,
+              connectNulls: true,
+              lineStyle: { width: 1.8, type: 'dashed', color: '#a78bfa' },
+              data: rows.map(r => r.hy)
+            }
+          ]
+        }, true);
+      } else if (cardModes.credit === 'real') {
         $('c3-read').textContent = '读图：金线过 2.5% 估值承压，过 3.0% 红虚线=科技股与黄金强重力压制';
         charts.credit.setOption({
           tooltip: {
@@ -1413,6 +1526,7 @@
         const brief = briefRes.ok ? await briefRes.json() : {};
         const series = seriesRes.ok ? await seriesRes.json() : { rows: [] };
         SERIES_ROWS = Array.isArray(series.rows) ? series.rows : [];
+        SNAP = snap;
 
         populateSummary(snap, brief);
         renderStale(snap);
