@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-19 00:59 UTC",
+  "updated_utc": "2026-12-19 15:42 UTC",
   "source": "yfinance (SPDR sector ETFs + SPY/QQQ/IWM/DIA/RSP)",
   "layer": "C-market breadth (proxy)",
   "as_of": "2026-12-18",
@@ -32,21 +32,21 @@
     "above_200d_ma": false
   },
   "size_style_20d_pct": {
-    "SPY": 1.61,
+    "SPY": 1.94,
     "QQQ": 5.09,
     "IWM": 1.39,
-    "DIA": 1.04
+    "DIA": 1.27
   },
   "breadth_quality": {
     "rsp_spy": {
-      "chg_20d_pct": 0.0,
-      "chg_60d_pct": 7.87,
-      "chg_120d_pct": 3.89
+      "chg_20d_pct": -0.32,
+      "chg_60d_pct": 7.52,
+      "chg_120d_pct": 3.55
     },
     "iwm_spy": {
-      "chg_20d_pct": -0.22,
-      "chg_60d_pct": 0.31,
-      "chg_120d_pct": -8.45
+      "chg_20d_pct": -0.54,
+      "chg_60d_pct": -0.01,
+      "chg_120d_pct": -8.75
     },
     "regime_6m": "mixed",
     "note": "RSP/SPY = equal-weight vs cap-weight S&P 500; IWM/SPY = small caps vs large caps. Positive = numerator outperforming over the window."
