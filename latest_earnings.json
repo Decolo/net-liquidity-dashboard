@@ -29,28 +29,28 @@
   },
   "factset": {
     "ok": true,
-    "as_of": "2026-12-11",
-    "stale_days": 3,
-    "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121126.pdf",
-    "fetched_utc": "2026-12-13 17:00 UTC",
+    "as_of": "2026-12-18",
+    "stale_days": 1,
+    "url": "https://advantage.factset.com/hubfs/Website/Resources%20Section/Research%20Desk/Earnings%20Insight/EarningsInsight_121826.pdf",
+    "fetched_utc": "2026-12-19 00:59 UTC",
     "direction_proxy": {
-      "forward_eps_chg_since_q_start_pct": 5.1,
-      "forward_pe": 16.6,
+      "forward_eps_chg_since_q_start_pct": 5.4,
+      "forward_pe": 16.9,
       "trailing_pe": 22.6
     },
     "quality": {
       "quarter_label": "Q4 2026",
-      "net_margin_pct": 15.0,
+      "net_margin_pct": 14.9,
       "prior_q_pct": 15.1,
-      "delta_pp": -0.1,
+      "delta_pp": -0.2,
       "yoy_pct": 13.3,
       "avg_5y_pct": 12.6,
-      "guidance_pos": 57,
-      "guidance_neg": 53
+      "guidance_pos": 59,
+      "guidance_neg": 54
     },
     "last_error": null
   },
-  "updated_utc": "2026-12-13 17:00 UTC",
+  "updated_utc": "2026-12-19 00:59 UTC",
   "schema_version": 1,
   "layer": "D-earnings (destination)",
   "frequency": "weekly",
@@ -80,13 +80,13 @@
       "status": "amber",
       "label_zh": "持平",
       "score": 1,
-      "as_of": "2026-12-11",
+      "as_of": "2026-12-18",
       "inputs": {
-        "net_margin_pct": 15.0,
-        "delta_pp": -0.1,
+        "net_margin_pct": 14.9,
+        "delta_pp": -0.2,
         "avg_5y_pct": 12.6,
-        "guidance_pos": 57,
-        "guidance_neg": 53
+        "guidance_pos": 59,
+        "guidance_neg": 54
       }
     },
     "overall": {
@@ -100,5 +100,8 @@
     "revision_breadth_deteriorating"
   ],
   "read_hint": "方向 = 前瞻 4Q EPS 的 3M/6M 变化（LSEG）；广度 = 本周上/下修正家数比，并与 4 周合计比对照看是否在转弱（LSEG Exhibit 8A）；质量 = FactSet 净利率 vs 上季/去年同期/5 年均 + 指引正负家数。",
-  "disclaimer": "LSEG / FactSet 免费周报，无 SLA；单源失败会保留上一份好数据。盈利层是慢变量，周更，不构成交易信号。"
+  "disclaimer": "LSEG / FactSet 免费周报，无 SLA；单源失败会保留上一份好数据。盈利层是慢变量，周更，不构成交易信号。",
+  "source_errors": {
+    "lseg": "issue 882: HTTP 404"
+  }
 }
