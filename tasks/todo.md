@@ -356,29 +356,51 @@ IG OAS 数据其实已抓（`update_bc.py` 有 BAMLC0A0CM，`latest_bc.json` / `
 
 ### Phase 1 — skill 整合
 
-- [ ] P1 收编无版本保护的 skill 到真源 repo
+- [x] P1 收编无版本保护的 skill 到真源 repo
   - `us-macro-liquidity-dashboard`（404 行）→ `~/Github/net-liquidity-dashboard/skills/`（repo 现无 skills/）
   - `options-key-levels-dashboard`（112 行）→ `~/Github/options-key-levels/skills/`
   - `~/Github/jin-liquidity-watch` 不是 git 仓库 → git init + push
   - 三处实体改软链，逐个用 skill_view 验证能加载
-- [ ] P2 合并期权/筹码重复（3 处讲同一件事）
+- [x] P2 合并期权/筹码重复（3 处讲同一件事）
   - 主体保留 `market-heat-gauge`（方法论 + 脚本）
   - `options-key-levels-dashboard` 的看板运维内容 → 并入 `market-heat-gauge/references/options-key-levels-ops.md`
   - `us-macro` 里的 gamma 段落 → 删，只留指针
   - 修断链：market-heat-gauge 引用了不存在的 `semiconductor-investment-frameworks`
-- [ ] P3 清 `us-macro` 的中国宏观残留（与「只看美股」冲突）
+- [x] P3 清 `us-macro` 的中国宏观残留（与「只看美股」冲突）
   - `nbs-macro-confirmation-electronic-materials.md`（5 处国家统计局）→ 删
   - `macro-risk-assessment-checklist.md`（社融）、`macro-sentiment-dashboard.md`（NBS）→ 逐条判，删或改
-- [ ] P4 收敛重复口径：VIX 滞后/源坑只留 `us-macro` 一处，jin 与 us-liquidity-monitor 留指针
-- [ ] P5 双向引用：us-macro ↔ jin-liquidity-watch ↔ market-heat-gauge 各加 Related 段
-- [ ] P6 验证：6 个 skill 全部 skill_view 可加载、无断链、各 repo `git status` 干净并 push
+- [x] P4 收敛重复口径：VIX 滞后/源坑只留 `us-macro` 一处，jin 与 us-liquidity-monitor 留指针
+- [x] P5 双向引用：us-macro ↔ jin-liquidity-watch ↔ market-heat-gauge 各加 Related 段
+- [x] P6 验证：6 个 skill 全部 skill_view 可加载、无断链、各 repo `git status` 干净并 push
 
 ### Phase 2 — 页面整合（Phase 1 完成后）
 
-- [ ] 以 Druckenmiller 三层为骨架做一页总入口（盈利 / 流动性 2a–2d / 仓位）
-- [ ] `five-indicator-regime.html` 接实时数据（现冻结在 2026-12-11）
-- [ ] 入口收敛成一个 + 底部术语表
+- [x] 以 Druckenmiller 三层为骨架做一页总入口（盈利 / 流动性 2a–2d / 仓位）
+- [x] `five-indicator-regime.html` 接实时数据（现冻结在 2026-12-11）
+- [x] 入口收敛成一个 + 底部术语表
 
 ### Review
 
-（完成后填写）
+**Phase 1 — skill 整合（完成，2026-12-20）**
+
+| 对象 | 结果 |
+|------|------|
+| `market-heat-gauge` | 并入期权看板运维 2 个 reference，修断链，加 Related；新建私有 repo `Decolo/market-heat-gauge`（`305e0a4`） |
+| `jin-liquidity-watch` | git init + 首次入库 + 私有 repo `Decolo/jin-liquidity-watch`（`9426bd7`）；20 个单测通过 |
+| `us-macro-liquidity-dashboard` | 搬进本 repo `skills/`，Hermes 侧改软链；删 2 个 A 股/中国向 reference；加 VIX 权威口径表；`2cf1d5a` |
+| `options-key-levels-dashboard` | 实体删除，内容并入 market-heat-gauge；4 处入边引用已改 |
+| 保留独立 | `us-liquidity-monitor`（盘口微观）、`us-equity-analysis-layers`（元层） |
+
+备份：`~/hermes-tmp/skills-backup-2026-12-20/`。
+
+**Phase 2 — 页面整合（完成，2026-12-20）**
+
+- `demo/build_three_layer.py` 生成三层总览页：盈利 / 流动性（2a 监管 → 2b 水量 → 2c 隔夜价 → 2d 市场定价）/ 仓位 + 受体（AI 巨头 CDS）+ 判读规则 + 术语表
+- 旧 `build_demo.py` 删除原因：DTWEXBGS 被 FRED 403 跳过后直接 KeyError，页面冻结在 2026-12-13；新脚本全部走安全 get，缺序列显示「—」
+- CI 改为直接写 `site/three-layer.html`；主看板入口按钮改为「三层总览」；提交 `10e7ded`
+
+**未做 / 遗留**
+
+- `us-equity-analysis-layers` 仍是 Hermes 私有实体，无 git 保护
+- `us-macro` 的 `ipo-liquidity-drain-analysis.md` 是 2026-05 的时点案例，含未兑现传闻条目；已在 References 标注「只当方法参考」，未删
+- HY/IG OAS、期限溢价、广义美元仍无免费替代源，FRED 403 时线上显示「—」
