@@ -346,3 +346,39 @@ IG OAS 数据其实已抓（`update_bc.py` 有 BAMLC0A0CM，`latest_bc.json` / `
 - 已停手不再重试，重试只会延长封禁
 
 **规则**：探源时小批量试、不带浏览器 UA、不拉全历史 CSV；已 403 就停手。
+
+---
+
+## 计划：流动性 skill 整合 → 页面整合（2026-12-20，待批准）
+
+范围：6 个流动性相关 skill（宏观水位 / 微观结构 / 讲者周检 / 筹码方法 / 期权看板 / 元层）。
+纪律：删或搬之前先 `cp -r` 到 `~/hermes-tmp/<name>-backup-2026-12-20/`；结构性变更（删目录、实体转软链）先确认。
+
+### Phase 1 — skill 整合
+
+- [ ] P1 收编无版本保护的 skill 到真源 repo
+  - `us-macro-liquidity-dashboard`（404 行）→ `~/Github/net-liquidity-dashboard/skills/`（repo 现无 skills/）
+  - `options-key-levels-dashboard`（112 行）→ `~/Github/options-key-levels/skills/`
+  - `~/Github/jin-liquidity-watch` 不是 git 仓库 → git init + push
+  - 三处实体改软链，逐个用 skill_view 验证能加载
+- [ ] P2 合并期权/筹码重复（3 处讲同一件事）
+  - 主体保留 `market-heat-gauge`（方法论 + 脚本）
+  - `options-key-levels-dashboard` 的看板运维内容 → 并入 `market-heat-gauge/references/options-key-levels-ops.md`
+  - `us-macro` 里的 gamma 段落 → 删，只留指针
+  - 修断链：market-heat-gauge 引用了不存在的 `semiconductor-investment-frameworks`
+- [ ] P3 清 `us-macro` 的中国宏观残留（与「只看美股」冲突）
+  - `nbs-macro-confirmation-electronic-materials.md`（5 处国家统计局）→ 删
+  - `macro-risk-assessment-checklist.md`（社融）、`macro-sentiment-dashboard.md`（NBS）→ 逐条判，删或改
+- [ ] P4 收敛重复口径：VIX 滞后/源坑只留 `us-macro` 一处，jin 与 us-liquidity-monitor 留指针
+- [ ] P5 双向引用：us-macro ↔ jin-liquidity-watch ↔ market-heat-gauge 各加 Related 段
+- [ ] P6 验证：6 个 skill 全部 skill_view 可加载、无断链、各 repo `git status` 干净并 push
+
+### Phase 2 — 页面整合（Phase 1 完成后）
+
+- [ ] 以 Druckenmiller 三层为骨架做一页总入口（盈利 / 流动性 2a–2d / 仓位）
+- [ ] `five-indicator-regime.html` 接实时数据（现冻结在 2026-12-11）
+- [ ] 入口收敛成一个 + 底部术语表
+
+### Review
+
+（完成后填写）
