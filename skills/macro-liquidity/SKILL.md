@@ -1,5 +1,5 @@
 ---
-name: us-macro-liquidity-dashboard
+name: macro-liquidity
 description: Use when 查美元/美股流动性、净水位、SOFR−IORB、FINRA 融资、看板或快照。
 ---
 
@@ -293,7 +293,7 @@ BLS 坑：v1 返回的行里 `period` 可能是 `M13`（年均值），解析时
 | yfinance `^VIX` | 与 CBOE 一致 | 临时取数（`references/macro-sentiment-dashboard.md` 的快拉脚本） |
 | Longbridge `.VIX.US` | 实时 + 日K（单次 1000 根） | 本地临时查；要 token，CI 不接 |
 
-阈值：VIX ≥ 20 警戒（`us-liquidity-monitor` 用它推翻「正常 regime」假设），≥ 25 恐慌抛售线。
+阈值：VIX ≥ 20 警戒（`market-microstructure` 用它推翻「正常 regime」假设），≥ 25 恐慌抛售线。
 
 ## 长期钱价格：免费源实测（2026-12-16）
 
@@ -409,7 +409,7 @@ BLS 坑：v1 返回的行里 `period` 可能是 `M13`（年均值），解析时
 - `fn-adversarial-review` — challenge “liquidity = price”
 - `jin-liquidity-watch` — 讲者周检（Shanghao Jin《市场概述》六桶：价格/预期/管道/仓位/受体/监管）；它的宏观数字取自本 skill 的看板，口径以本 skill 为准
 - `market-heat-gauge` — 筹码与期权（gamma 五层剧本、OI 墙、期权关键价位看板运维）；本 skill 的 C-hard 层指向它
-- `us-liquidity-monitor` — 盘口微观结构（价差/深度/成交/资产定价），与本 skill 的宏观层互补
+- `market-microstructure` — 盘口微观结构（价差/深度/成交/资产定价），与本 skill 的宏观层互补
 
 ## References
 

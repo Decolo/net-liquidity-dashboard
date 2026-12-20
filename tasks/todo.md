@@ -404,3 +404,20 @@ IG OAS 数据其实已抓（`update_bc.py` 有 BAMLC0A0CM，`latest_bc.json` / `
 - `us-equity-analysis-layers` 仍是 Hermes 私有实体，无 git 保护
 - `us-macro` 的 `ipo-liquidity-drain-analysis.md` 是 2026-05 的时点案例，含未兑现传闻条目；已在 References 标注「只当方法参考」，未删
 - HY/IG OAS、期限溢价、广义美元仍无免费替代源，FRED 403 时线上显示「—」
+
+---
+
+## 改名记录（2026-12-20）
+
+两个 skill 名字太像（`us-macro-liquidity-dashboard` vs `us-liquidity-monitor`），按层改名：
+
+| 旧名 | 新名 | 层 |
+|------|------|-----|
+| `us-macro-liquidity-dashboard` | `macro-liquidity` | 宏观：水位 / 隔夜价 / 信用 |
+| `us-liquidity-monitor` | `market-microstructure` | 微观：盘口价差 / 深度 / 成交 |
+
+- 仓库目录名不变（`~/Github/us-liquidity-monitor`），只改 skill 目录与 frontmatter `name`
+- 三处软链（`~/.hermes/skills/finance`、`~/.agents/skills`、`~/.claude/skills`）已重建并验证可达
+- 入边引用已同步：skills-registry-management、educational-kb-frameworks、investment-research、
+  longbridge-cli、us-equity-analysis-layers、fieldtheory-ft、jin-liquidity-watch、market-heat-gauge
+- `csp-capex-monitor` 里提到的是**仓库**（`compute.py` / sibling repo），不是 skill 名，未改
