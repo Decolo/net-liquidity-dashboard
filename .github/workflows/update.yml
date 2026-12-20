@@ -79,6 +79,22 @@ jobs:
         if: always()
         run: python build_site.py
 
+      # Hub at the site root: 今日读数 + 目录. Needs site/snapshot.json + api/brief.json.
+      - name: Build hub page (主看板 + 目录)
+        if: always()
+        continue-on-error: true
+        run: python demo/build_hub.py site/index.html
+
+      # 期权关键价位原本是另一个 Pages 站；这里把它的静态页镜像到同一域名下，
+      # 目录页就能只用一个域名。数据仍走它自己的 Cloudflare Worker（CORS 允许 decolo.github.io）。
+      - name: Mirror options key levels page
+        if: always()
+        continue-on-error: true
+        run: |
+          git clone --depth 1 https://github.com/Decolo/options-key-levels.git /tmp/options-key-levels
+          mkdir -p site/options
+          cp -R /tmp/options-key-levels/docs/. site/options/
+
       # Integrated three-layer page (盈利 / 流动性 2a-2d / 仓位 + 受体 + 术语表).
       # Must run after build_site.py: it reads site/api/series.json for sparklines.
       - name: Build three-layer overview page

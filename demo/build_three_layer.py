@@ -811,8 +811,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   </header>
 
   <nav class="nav">
-    <a href="https://decolo.github.io/net-liquidity-dashboard/">主看板 · 美元水位计</a>
-    <a href="https://decolo.github.io/options-key-levels/">期权关键价位</a>
+    <a href="./">主看板 · 目录</a>
+    <a href="water-level.html">美元水位计</a>
+    <a href="options/">期权关键价位</a>
     <a href="#rules">怎么读</a>
     <a href="#glossary">术语表</a>
   </nav>
@@ -849,8 +850,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   <footer class="footer">
     三层流动性总览 · 数据来自 net-liquidity-dashboard 最新快照（<!--BUILD-->）· 不构成投资建议。<br>
     生成脚本：demo/build_three_layer.py ·
-    <a href="https://decolo.github.io/net-liquidity-dashboard/">主看板</a> ·
-    <a href="https://decolo.github.io/options-key-levels/">期权关键价位</a><br>
+    <a href="./">主看板</a> ·
+    <a href="water-level.html">美元水位计</a> ·
+    <a href="options/">期权关键价位</a><br>
     周检（讲者六桶 + COT 仓位）在本地跑：<code>python3 ~/Github/jin-liquidity-watch/skills/jin-liquidity-watch/scripts/pull.py</code>
   </footer>
 

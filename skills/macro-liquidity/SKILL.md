@@ -40,7 +40,7 @@ Process for teaching docs: `educational-kb-frameworks`.
 
 1. Survey GitHub / awesome lists for `net liquidity`, `WALCL`, `RRPONTSYD`.
 2. **Default A-layer base:** [ruleaker/net-liquidity-dashboard](https://github.com/ruleaker/net-liquidity-dashboard)  
-   **公网已发布版（用户常用入口）:** https://decolo.github.io/net-liquidity-dashboard/ （GitHub Pages；本地 127.0.0.1:8765 需手动起）  
+   **公网已发布版:** 主看板（目录）https://decolo.github.io/net-liquidity-dashboard/ ；美元水位计在 `/water-level.html`；三层总览 `/three-layer.html`；期权关键价位 `/options/`（GitHub Pages；本地 127.0.0.1:8765 需手动起）  
    - FRED **CSV** (no API key)  
    - Correct unit conversion to $T  
    - `latest.json` + dark charts + optional GH Actions  

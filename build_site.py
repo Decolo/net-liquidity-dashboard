@@ -5,7 +5,8 @@ Reads the latest*.json layers via server.build_snapshot(), strips private
 and machine-local bits, accumulates data/brief_history.jsonl for sparklines,
 and writes a deployable static site into site/:
 
-  site/index.html       verbatim copy of web/index.html (dual-mode page)
+  site/water-level.html  verbatim copy of web/index.html (美元水位计)
+  site/index.html       hub page (主看板 + 目录), written by demo/build_hub.py
   site/snapshot.json    sanitized build_snapshot() output
   site/api/brief.json   schema v1 — the contract consumed by us-liquidity-monitor
   site/report.txt       server.build_report() text
@@ -395,7 +396,7 @@ def write_site(site_dir: Path = SITE) -> dict:
     (site_dir / "api").mkdir(exist_ok=True)
     (site_dir / "charts").mkdir(exist_ok=True)
 
-    shutil.copy2(ROOT / "web" / "index.html", site_dir / "index.html")
+    shutil.copy2(ROOT / "web" / "index.html", site_dir / "water-level.html")
     (site_dir / "snapshot.json").write_text(
         json.dumps(snap, ensure_ascii=False, indent=1), encoding="utf-8")
     (site_dir / "api" / "brief.json").write_text(
