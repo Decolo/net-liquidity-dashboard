@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-19 16:42 UTC",
+  "updated_utc": "2026-12-20 14:06 UTC",
   "data_as_of": "2026-12-04",
   "stale_days": 14,
   "source": "Yahoo Finance (yfinance) — info.totalAssets",
@@ -15,7 +15,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 45.27,
       "nav_price": 45.49,
-      "as_of": "2026-12-19"
+      "as_of": "2026-12-20"
     },
     {
       "ticker": "SOXS",
@@ -24,7 +24,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 32.47,
       "nav_price": 32.34,
-      "as_of": "2026-12-19"
+      "as_of": "2026-12-20"
     },
     {
       "ticker": "USD",
@@ -33,7 +33,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 46.7,
       "nav_price": 46.08,
-      "as_of": "2026-12-19"
+      "as_of": "2026-12-20"
     },
     {
       "ticker": "SSG",
@@ -42,7 +42,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 26.4,
       "nav_price": 26.69,
-      "as_of": "2026-12-19"
+      "as_of": "2026-12-20"
     },
     {
       "ticker": "SSO",
@@ -51,7 +51,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 61.88,
       "nav_price": 60.12,
-      "as_of": "2026-12-19"
+      "as_of": "2026-12-20"
     },
     {
       "ticker": "UPRO",
@@ -60,7 +60,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 121.17,
       "nav_price": 115.98,
-      "as_of": "2026-12-19"
+      "as_of": "2026-12-20"
     },
     {
       "ticker": "SPXU",
@@ -69,7 +69,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 38.32,
       "nav_price": 40.09,
-      "as_of": "2026-12-19"
+      "as_of": "2026-12-20"
     },
     {
       "ticker": "QLD",
@@ -78,7 +78,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 77.1,
       "nav_price": 74.8,
-      "as_of": "2026-12-19"
+      "as_of": "2026-12-20"
     },
     {
       "ticker": "TQQQ",
@@ -87,7 +87,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 53.88,
       "nav_price": 51.51,
-      "as_of": "2026-12-19"
+      "as_of": "2026-12-20"
     },
     {
       "ticker": "SQQQ",
@@ -96,7 +96,7 @@
       "aum_source": "yahoo_totalAssets",
       "price": 39.46,
       "nav_price": 41.34,
-      "as_of": "2026-12-19"
+      "as_of": "2026-12-20"
     }
   ],
   "heuristic_flags": [
