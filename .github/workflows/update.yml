@@ -79,14 +79,13 @@ jobs:
         if: always()
         run: python build_site.py
 
-      # Standalone five-indicator page, published alongside the main dashboard.
-      # Must run after build_site.py: it reads site/api/series.json.
-      - name: Build five-indicator demo page
+      # Integrated three-layer page (盈利 / 流动性 2a-2d / 仓位 + 受体 + 术语表).
+      # Must run after build_site.py: it reads site/api/series.json for sparklines.
+      - name: Build three-layer overview page
         if: always()
         continue-on-error: true
         run: |
-          python demo/build_demo.py
-          cp demo/five-indicator-regime.html site/five-indicator-regime.html
+          python demo/build_three_layer.py site/three-layer.html
 
       # Jobs run with continue-on-error so one bad source never blocks the
       # site update. That also means a dead source stays invisible — surface
