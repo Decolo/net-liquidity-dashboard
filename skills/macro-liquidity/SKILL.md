@@ -5,7 +5,7 @@ description: Use when 查美元/美股流动性、净水位、SOFR−IORB、FINR
 
 # US Macro Liquidity Dashboard
 
-Class-level workflow for **getting and reading** dollar-system (A-layer) liquidity numbers—and knowing what they do *not* measure. Teaching maps and KB capture live in `educational-kb-frameworks`; this skill is the **data + tooling** path.
+Class-level workflow for **getting and reading** dollar-system (A-layer) liquidity numbers—and knowing what they do *not* measure. This skill is the **data + tooling** path.
 
 ## When to use
 
@@ -33,8 +33,7 @@ Do **not** use this skill alone for “is the market going up?” — A-layer is
 
 **已移除：** ICI 基金流层（ici.org 整站 403，无法抓取）—— 不要在脚本表、cron 或页面里再引用它，移除清单见下文「移除一个数据层」。
 
-KB topics: `us-dollar-liquidity`, `us-equity-liquidity-sources`, `yen-carry-us-liquidity`, `tech-ai-capex-debt`, `hyperscaler-ai-capex-debt-snapshot`.  
-Process for teaching docs: `educational-kb-frameworks`.
+KB topics: `us-dollar-liquidity`, `us-equity-liquidity-sources`, `yen-carry-us-liquidity`, `tech-ai-capex-debt`, `hyperscaler-ai-capex-debt-snapshot`.
 
 ## Prefer open source before greenfield
 
@@ -265,19 +264,27 @@ Pull OK ≠ every field is calendar-today. Spot-check live FRED (`cosd=` recent 
 - **判断类问题给分解表，不给推理链**。问「市场是不是在押注降息」时，先用套利恒等式（借十年 ≈ 借十次一年）推出「长端 = 预期短端平均 + 期限溢价」，再逐期限（2Y/5Y/10Y 各配 `THREEFYTP2/5/10`）算「名义 − 期限溢价 = 预期未来政策利率」并与当期政策利率比，两张表并排（现在 vs 历史某时点）。不要直接拿名义长端减政策利率——溢价可正可负，会把补偿读成预期。模型估计值只讲方向不讲精度。推导与交付细节见 `references/rates-and-curve-layer.md`。
 - 用户要「图文通俗解释」时写**独立讲解页**（`~/hermes-tmp/build_rates_explainer.py` → `<date>-rates-explainer.html`），一课一个概念、一课一张图，配深色 ASCII 文字图打头。不要往数据看板里加图——看板是查数用的。
 
-## FRED 备用源（已实现，2026-12-19）
+## FRED 备用源（已实现 2026-12-19，A 层补齐 2026-12-21）
 
-`update_bc.py` 调 `fallback_sources.py`：FRED 失败时才走备用源，正常日子零额外请求。逐序列 try/except，单个源失败不再拖垮整层；`bc_series_180d.json` 对失败序列保留上一次好值（stale-not-missing）。
+`update_bc.py` 和 `update.py` 都调 `fallback_sources.py`：FRED 失败时才走备用源，正常日子零额外请求。逐序列 try/except，单个源失败不再拖垮整层；`bc_series_180d.json` 对失败序列保留上一次好值（stale-not-missing）。A 层走了备用源时，`latest.json` 会写 `fallback_series: [...]` 标出来。
 
-| 序列 | 备用源 |
-|------|--------|
-| `VIXCLS` | CBOE `VIX_History.csv`（注意 FRED VIXCLS 比 CBOE 晚一天） |
-| `T10Y2Y` / `DTB3` | Treasury 名义收益率曲线 CSV |
-| `DFII10` | Treasury 实际收益率曲线 CSV |
-| `T10YIE` | 名义 10Y − 实际 10Y |
-| `CPILFESL` / `PAYEMS` / `UNRATE` | BLS API v1（免 key，25 次/天） |
+| 序列 | 备用源 | 口径/限制 |
+|------|--------|-----------|
+| `WALCL` | Fed H.4.1 预格式化包 zip（`RESPPMA_N.WW`） | 总资产减合并抵销，周三水平，$M；与 FRED 同日对齐（2026-12-16 = 6,749,679） |
+| `WRESBAL` | Fed H.4.1 同包（`RESH4R_XAW_N.WW`，不是 `..._N.WW` 周三水平） | 准备金**周均值**，$M；2026-12-16 = 2,995,713 与 FRED 一致 |
+| `WTREGEN` | Treasury DTS 日度 TGA 收盘余额 → 日频 ffill → 7 日滚动均值只取周三 | 复现 H.4.1 周均值定义（2026-12-16: 849,676 $M vs FRED 0.85T）；DTS 只有 2022-04 起 |
+| `RRPONTSYD` | NY Fed `/api/rp/reverserepo/all/results/last/500.json`，只算 `operationType=Reverse Repo` + `term=Overnight`，按日求和 /1e9 → $B | `search.json` 对 reverserepo 返回 400，`last/N` 上限 500 次操作 ≈ 2 年 |
+| `SOFR` / `EFFR` / `TGCRRATE` | NY Fed `rates/{secured/sofr,unsecured/effr,secured/tgcr}/search.json?startDate=&endDate=` | 全历史（2020 起），`refRates[].percentRate` |
+| `IORB` | Fed PRates 包 `FRB_PRATES_xml.zip`（`RESBM_N.D`） | 含下一工作日预发行行，按 `date.today()` 截断；与 SOFR 求交集才出利差 |
+| `VIXCLS` | CBOE `VIX_History.csv` | 注意 FRED VIXCLS 比 CBOE 晚一天 |
+| `T10Y2Y` / `DTB3` | Treasury 名义收益率曲线 CSV | |
+| `DFII10` | Treasury 实际收益率曲线 CSV | |
+| `T10YIE` | 名义 10Y − 实际 10Y | |
+| `CPILFESL` / `PAYEMS` / `UNRATE` | BLS API v1（免 key，25 次/天） | |
 
-无备用源、失败即跳过：HY/IG OAS（ICE BofA 专有）、`THREEFYTP10`（Kim-Wright）、`DTWEXBGS`、`DEXKOUS`、`DCPF3M`/`DCPN3M`、`WLRRAFOIAL`。A 层（`update.py`）没动——WALCL/TGA/WRESBAL 无完整备用源，FRED 封时它仍然整层失败。
+无备用源、失败即跳过：HY/IG OAS（ICE BofA 专有）、`THREEFYTP10`（Kim-Wright）、`DTWEXBGS`、`DEXKOUS`、`DCPF3M`/`DCPN3M`、`WLRRAFOIAL`、`GDP`、**H.8**（`TLAACBW027SBOG`/`BUSLOANS`：H.8 包 zip 里的 `SERIES_NAME` 是 `B1001NCBA` 这类编码，没做映射，`update_h8.py` 仍整层失败）。
+
+踩坑：H41 zip 9MB 解出 127MB XML（`H41_data.xml`），`ET.iterparse` 扫一遍约 5–6 秒，只取目标 `SERIES_NAME` 并 `el.clear()`；PRates zip 55KB 很小。Fed DDP 预格式化包 2027-03-31 退役，届时改用各 release 页 XML（页面声明 XML 仍保留）或 FRED 恢复后主路径。
 
 BLS 坑：v1 返回的行里 `period` 可能是 `M13`（年均值），解析时只收 `M01`–`M12`，否则整条序列解析失败变空。
 
@@ -405,7 +412,6 @@ BLS 坑：v1 返回的行里 `period` 可能是 `M13`（年均值），解析时
 ## Related skills
 
 - `longbridge` — optional holdings; query only  
-- `educational-kb-frameworks` — KB maps + reliability tags  
 - `fn-adversarial-review` — challenge “liquidity = price”
 - `jin-liquidity-watch` — 讲者周检（Shanghao Jin《市场概述》六桶：价格/预期/管道/仓位/受体/监管）；它的宏观数字取自本 skill 的看板，口径以本 skill 为准
 - `market-heat-gauge` — 筹码与期权（gamma 五层剧本、OI 墙、期权关键价位看板运维）；本 skill 的 C-hard 层指向它

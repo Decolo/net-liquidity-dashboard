@@ -19,6 +19,8 @@ import pandas as pd
 import requests
 import yfinance as yf
 
+import fallback_sources
+
 FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
 SERIES = {
     "WALCL": "Fed Balance Sheet",
@@ -51,12 +53,20 @@ COLORS = {
 
 
 def fetch_fred(series: str) -> pd.Series:
-    r = requests.get(FRED_CSV.format(series=series), timeout=30)
-    r.raise_for_status()
-    df = pd.read_csv(io.StringIO(r.text), parse_dates=["observation_date"], na_values=".")
-    df = df.rename(columns={"observation_date": "date", series: "value"})
-    df = df.dropna().set_index("date").sort_index()
-    return df["value"].astype(float)
+    try:
+        r = requests.get(FRED_CSV.format(series=series), timeout=30)
+        r.raise_for_status()
+        df = pd.read_csv(io.StringIO(r.text), parse_dates=["observation_date"], na_values=".")
+        df = df.rename(columns={"observation_date": "date", series: "value"})
+        df = df.dropna().set_index("date").sort_index()
+        return df["value"].astype(float)
+    except Exception as exc:
+        # FRED 403/超时时退到官方替代源（口径已对齐，见 fallback_sources.py）
+        alt = fallback_sources.fallback(series)
+        if alt is None or alt.empty:
+            raise
+        print(f"  [fallback] {series}: FRED failed ({type(exc).__name__}), using alternative source")
+        return alt
 
 
 def fetch_btc() -> pd.Series:
@@ -390,6 +400,10 @@ def write_status(
         latest["srf_as_of"] = srf_dates[-1]
         latest["srf_latest_B"] = round(float(srf_map[srf_dates[-1]]), 2)
         latest["srf_5d_cum_B"] = round(sum(float(srf_map[k]) for k in srf_dates[-5:]), 2)
+
+    fb = fallback_sources.used()
+    if fb:
+        latest["fallback_series"] = fb
 
     (Path(__file__).parent / "latest.json").write_text(
         json_mod.dumps(latest, indent=2) + "\n", encoding="utf-8"

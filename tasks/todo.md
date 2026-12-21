@@ -406,6 +406,24 @@ IG OAS 数据其实已抓（`update_bc.py` 有 BAMLC0A0CM，`latest_bc.json` / `
 - HY/IG OAS、期限溢价、广义美元仍无免费替代源，FRED 403 时线上显示「—」
 
 ---
+## A 层 FRED 备用源（2026-12-21）
+
+FRED 12-19 起 403（本机 + CI 同样），A 层停在 12/17，B/C 靠备用源还在更。
+
+计划：
+- [x] 探源验证：Fed H.4.1 zip / PRates zip / Treasury DTS / NY Fed rates + ON RRP 全部 200
+- [x] `fallback_sources.py`：A 层 8 个序列（WALCL/WRESBAL/WTREGEN/RRPONTSYD/SOFR/EFFR/TGCRRATE/IORB）+ `used()` 记录
+- [x] `test_fallback_sources.py`：TGA 7 日均值、RRP 仅隔夜且按日求和、SDMX 解析（3 测，离线）
+- [x] `update.py`：`fetch_fred` 失败即退备用源；`latest.json` 增加 `fallback_series`
+- [x] 本地实跑（FRED 仍 403）：fallback 全通，net 5.90 / walcl 6.75 / tga 0.85 / wresbal 2.996 与 FRED 旧值逐项吻合
+- [ ] 提交代码 → push → `gh workflow run update.yml -f bucket=none` → 线上 snapshot 复核
+
+Review：
+- 口径对齐实测：TGA 7 日均值取周三 849,676 $M = FRED WTREGEN 0.85T；WRESBAL 取周均值（`RESH4R_XAW_N.WW`）2,995,713 与 FRED 2.996T 一致；WALCL 6,749,679 一致
+- 未覆盖：H.8（编码式 SERIES_NAME 未映射）、HY/IG OAS、期限溢价、GDP
+- RRP 备用源只回溯 500 次操作 ≈ 2 年（FRED 恢复后主路径不缺历史）
+
+---
 
 ## 改名记录（2026-12-20）
 
