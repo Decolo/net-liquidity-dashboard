@@ -1,11 +1,11 @@
 {
-  "as_of": "2026-12-17",
-  "net_liquidity_T": 5.881,
+  "as_of": "2026-12-18",
+  "net_liquidity_T": 5.9,
   "walcl_T": 6.75,
   "tga_T": 0.85,
-  "rrp_T": 0.02,
-  "delta_30d_T": 0.09,
-  "updated_utc": "2026-12-18 01:11 UTC",
+  "rrp_T": 0.0,
+  "delta_30d_T": 0.109,
+  "updated_utc": "2026-12-21 16:04 UTC",
   "notes": {
     "net_liquidity": "Market proxy: WALCL - TGA - RRP (not official Fed series)",
     "units": "WALCL/TGA FRED millions; RRP billions; WRESBAL millions \u2192 T as noted",
@@ -22,14 +22,24 @@
   "sofr_pct": 4.18,
   "iorb_pct": 4.15,
   "sofr_minus_iorb_bp": 3.0,
-  "funding_as_of": "2026-12-16",
-  "sofr_minus_iorb_bp_5d_ago": 1.0,
-  "sofr_minus_iorb_bp_5d_avg": 1.0,
+  "funding_as_of": "2026-12-18",
+  "sofr_minus_iorb_bp_5d_ago": -2.0,
+  "sofr_minus_iorb_bp_5d_avg": 2.4,
   "effr_pct": 4.14,
   "sofr_minus_effr_bp": 4.0,
-  "tgcr_pct": 4.15,
-  "sofr_minus_tgcr_bp": 3.0,
-  "srf_as_of": "2026-12-17",
+  "tgcr_pct": 4.14,
+  "sofr_minus_tgcr_bp": 4.0,
+  "srf_as_of": "2026-12-21",
   "srf_latest_B": 0.0,
-  "srf_5d_cum_B": 0.0
+  "srf_5d_cum_B": 1.0,
+  "fallback_series": [
+    "EFFR",
+    "IORB",
+    "RRPONTSYD",
+    "SOFR",
+    "TGCRRATE",
+    "WALCL",
+    "WRESBAL",
+    "WTREGEN"
+  ]
 }
