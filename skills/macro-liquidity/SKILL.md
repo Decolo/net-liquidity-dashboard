@@ -288,6 +288,8 @@ Pull OK ≠ every field is calendar-today. Spot-check live FRED (`cosd=` recent 
 
 BLS 坑：v1 返回的行里 `period` 可能是 `M13`（年均值），解析时只收 `M01`–`M12`，否则整条序列解析失败变空。
 
+`update_cds.py` 的无风险利率 `DTB3` 也走 `fallback_sources.fallback("DTB3")`（Treasury 3M CSV），FRED 403 时 CDS 代理层不再整层失败（2026-12-21）。
+
 ## VIX 口径（唯一权威处）
 
 其他 skill 提到 VIX 新鲜度时指向这里，不要各写一份。

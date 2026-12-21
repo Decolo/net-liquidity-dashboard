@@ -35,6 +35,8 @@ import requests
 import yfinance as yf
 from scipy.stats import norm
 
+import fallback_sources
+
 ROOT = Path(__file__).resolve().parent
 OUT_JSON = ROOT / "latest_cds.json"
 OUT_DIR = ROOT / "charts"
@@ -84,10 +86,16 @@ def dd_to_cds(dd: float) -> float:
 
 def get_rf_rate() -> float:
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={RATE_SERIES}"
-    r = requests.get(url, timeout=30)
-    r.raise_for_status()
-    df = pd.read_csv(pd.io.common.StringIO(r.text), parse_dates=["observation_date"], na_values=".")
-    s = df.set_index("observation_date")[RATE_SERIES].dropna().astype(float)
+    try:
+        r = requests.get(url, timeout=30)
+        r.raise_for_status()
+        df = pd.read_csv(pd.io.common.StringIO(r.text), parse_dates=["observation_date"], na_values=".")
+        s = df.set_index("observation_date")[RATE_SERIES].dropna().astype(float)
+    except Exception:
+        alt = fallback_sources.fallback(RATE_SERIES)  # Treasury 3M yield CSV
+        if alt is None or alt.empty:
+            raise
+        s = alt
     return float(s.iloc[-1]) / 100.0
 
 
