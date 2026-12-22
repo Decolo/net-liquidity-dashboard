@@ -1,24 +1,29 @@
 {
-  "updated_utc": "2026-12-21 16:14 UTC",
+  "updated_utc": "2026-12-22 02:58 UTC",
   "source": "yfinance (SPDR sector ETFs + SPY/QQQ/IWM/DIA/RSP)",
   "layer": "C-market breadth (proxy)",
   "as_of": "2026-12-21",
   "sectors": {
     "count": 11,
-    "advancing_today": 6,
-    "declining_today": 5,
+    "advancing_today": 10,
+    "declining_today": 1,
     "advancing_names": [
+      "XLK",
       "XLF",
       "XLV",
       "XLY",
       "XLE",
       "XLI",
+      "XLB",
+      "XLU",
+      "XLRE",
       "XLC"
     ],
-    "pct_above_50d_ma": 36.4,
+    "pct_above_50d_ma": 45.5,
     "above_50d_names": [
       "XLY",
       "XLI",
+      "XLU",
       "XLRE",
       "XLC"
     ]
@@ -28,21 +33,21 @@
     "above_200d_ma": false
   },
   "size_style_20d_pct": {
-    "SPY": 6.42,
-    "QQQ": 11.04,
-    "IWM": 4.71,
-    "DIA": 3.75
+    "SPY": 6.39,
+    "QQQ": 11.62,
+    "IWM": 4.7,
+    "DIA": 3.63
   },
   "breadth_quality": {
     "rsp_spy": {
-      "chg_20d_pct": -2.63,
-      "chg_60d_pct": 6.99,
-      "chg_120d_pct": 2.45
+      "chg_20d_pct": -2.31,
+      "chg_60d_pct": 7.34,
+      "chg_120d_pct": 2.79
     },
     "iwm_spy": {
-      "chg_20d_pct": -1.61,
-      "chg_60d_pct": 0.13,
-      "chg_120d_pct": -8.79
+      "chg_20d_pct": -1.58,
+      "chg_60d_pct": 0.15,
+      "chg_120d_pct": -8.77
     },
     "regime_6m": "mixed",
     "note": "RSP/SPY = equal-weight vs cap-weight S&P 500; IWM/SPY = small caps vs large caps. Positive = numerator outperforming over the window."
