@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-24 02:10 UTC",
+  "updated_utc": "2026-12-25 02:04 UTC",
   "source": "SEC EDGAR data.sec.gov/submissions",
   "layer": "B-tech debt issuance (event proxy)",
   "frequency": "event / poll daily",
