@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-25 02:04 UTC",
+  "updated_utc": "2026-12-26 02:00 UTC",
   "model": "Merton (1974) iterative solver + DD\u2192CDS calibration",
   "calibration": {
     "formula": "CDS_bp = 355 \u00d7 exp(\u22120.224 \u00d7 DD)",
@@ -17,14 +17,14 @@
       "mcap_B": 2965.1,
       "total_debt_B": 153.0,
       "leverage_pct": 4.91,
-      "sigma_E_pct": 25.1,
+      "sigma_E_pct": 25.5,
       "iv_source": "option_atm_put",
-      "distance_to_default": 12.84,
-      "cds_bp": 20.0,
+      "distance_to_default": 12.61,
+      "cds_bp": 21.1,
       "pd_risk_neutral_pct": 0.0,
       "rf_pct": 4.34,
       "asset_value_B": 3111.6,
-      "sigma_V_pct": 23.9
+      "sigma_V_pct": 24.3
     },
     {
       "ticker": "GOOGL",
@@ -34,14 +34,14 @@
       "mcap_B": 1724.7,
       "total_debt_B": 59.3,
       "leverage_pct": 3.32,
-      "sigma_E_pct": 29.6,
+      "sigma_E_pct": 30.1,
       "iv_source": "option_atm_put",
-      "distance_to_default": 12.05,
-      "cds_bp": 23.9,
+      "distance_to_default": 11.83,
+      "cds_bp": 25.1,
       "pd_risk_neutral_pct": 0.0,
       "rf_pct": 4.34,
       "asset_value_B": 1781.4,
-      "sigma_V_pct": 28.6
+      "sigma_V_pct": 29.1
     },
     {
       "ticker": "META",
@@ -51,14 +51,14 @@
       "mcap_B": 1631.8,
       "total_debt_B": 83.9,
       "leverage_pct": 4.89,
-      "sigma_E_pct": 30.2,
+      "sigma_E_pct": 30.7,
       "iv_source": "option_atm_put",
-      "distance_to_default": 10.64,
-      "cds_bp": 32.8,
+      "distance_to_default": 10.45,
+      "cds_bp": 34.2,
       "pd_risk_neutral_pct": 0.0,
       "rf_pct": 4.34,
       "asset_value_B": 1712.2,
-      "sigma_V_pct": 28.8
+      "sigma_V_pct": 29.3
     },
     {
       "ticker": "MSFT",
@@ -68,14 +68,14 @@
       "mcap_B": 3465.3,
       "total_debt_B": 56.8,
       "leverage_pct": 1.61,
-      "sigma_E_pct": 26.7,
+      "sigma_E_pct": 27.2,
       "iv_source": "option_atm_put",
-      "distance_to_default": 15.87,
-      "cds_bp": 10.1,
+      "distance_to_default": 15.59,
+      "cds_bp": 10.8,
       "pd_risk_neutral_pct": 0.0,
       "rf_pct": 4.34,
       "asset_value_B": 3519.7,
-      "sigma_V_pct": 26.3
+      "sigma_V_pct": 26.8
     },
     {
       "ticker": "ORCL",
@@ -85,14 +85,14 @@
       "mcap_B": 376.9,
       "total_debt_B": 156.2,
       "leverage_pct": 29.3,
-      "sigma_E_pct": 51.3,
+      "sigma_E_pct": 52.2,
       "iv_source": "option_atm_put",
-      "distance_to_default": 3.36,
-      "cds_bp": 167.3,
-      "pd_risk_neutral_pct": 0.0391,
+      "distance_to_default": 3.29,
+      "cds_bp": 169.7,
+      "pd_risk_neutral_pct": 0.0493,
       "rf_pct": 4.34,
       "asset_value_B": 526.4,
-      "sigma_V_pct": 36.7
+      "sigma_V_pct": 37.4
     },
     {
       "ticker": "NVDA",
@@ -102,14 +102,14 @@
       "mcap_B": 3403.9,
       "total_debt_B": 11.0,
       "leverage_pct": 0.32,
-      "sigma_E_pct": 45.0,
+      "sigma_E_pct": 45.8,
       "iv_source": "option_atm_put",
-      "distance_to_default": 12.75,
-      "cds_bp": 20.4,
+      "distance_to_default": 12.52,
+      "cds_bp": 21.5,
       "pd_risk_neutral_pct": 0.0,
       "rf_pct": 4.34,
       "asset_value_B": 3414.5,
-      "sigma_V_pct": 44.9
+      "sigma_V_pct": 45.7
     },
     {
       "ticker": "AAPL",
@@ -119,19 +119,19 @@
       "mcap_B": 5023.3,
       "total_debt_B": 80.1,
       "leverage_pct": 1.57,
-      "sigma_E_pct": 19.0,
+      "sigma_E_pct": 19.3,
       "iv_source": "option_atm_put",
-      "distance_to_default": 22.55,
-      "cds_bp": 2.3,
+      "distance_to_default": 22.15,
+      "cds_bp": 2.5,
       "pd_risk_neutral_pct": 0.0,
       "rf_pct": 4.34,
       "asset_value_B": 5100.0,
-      "sigma_V_pct": 18.7
+      "sigma_V_pct": 19.1
     }
   ],
   "aggregates": {
-    "big_tech_cds_bp": 39.5,
-    "big_tech_ex_orcl_cds_bp": 18.2
+    "big_tech_cds_bp": 40.7,
+    "big_tech_ex_orcl_cds_bp": 19.2
   },
   "heuristic_flags": [
     "orcl_leverage_gt_25pct"

@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-25 02:04 UTC",
+  "updated_utc": "2026-12-26 01:59 UTC",
   "layer": "B/C auto slice (partial)",
   "coverage": {
     "included": [
@@ -135,8 +135,8 @@
       "layer": "B-rates-vol",
       "as_of": "2026-12-24",
       "value": 82.73,
-      "chg_5d": -5.1069,
-      "chg_20d": -14.8069
+      "chg_5d": -5.11,
+      "chg_20d": -14.81
     }
   },
   "read_hints": {
