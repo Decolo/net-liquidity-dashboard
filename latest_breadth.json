@@ -1,8 +1,8 @@
 {
-  "updated_utc": "2026-12-29 04:07 UTC",
+  "updated_utc": "2026-12-30 02:23 UTC",
   "source": "yfinance (SPDR sector ETFs + SPY/QQQ/IWM/DIA/RSP)",
   "layer": "C-market breadth (proxy)",
-  "as_of": "2026-12-28",
+  "as_of": "2026-12-29",
   "sectors": {
     "count": 11,
     "advancing_today": 4,

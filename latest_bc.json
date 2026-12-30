@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-29 04:07 UTC",
+  "updated_utc": "2026-12-30 02:23 UTC",
   "layer": "B/C auto slice (partial)",
   "coverage": {
     "included": [
@@ -31,26 +31,26 @@
     "BAMLH0A0HYM2": {
       "name": "HY OAS (ICE BofA)",
       "layer": "B-credit",
-      "as_of": "2026-12-24",
-      "value": 3.53,
-      "chg_5d": -0.18,
-      "chg_20d": -0.24
+      "as_of": "2026-12-28",
+      "value": 3.52,
+      "chg_5d": -0.13,
+      "chg_20d": -0.16
     },
     "BAMLC0A0CM": {
       "name": "IG OAS (ICE BofA)",
       "layer": "B-credit",
-      "as_of": "2026-12-24",
+      "as_of": "2026-12-28",
       "value": 0.96,
-      "chg_5d": -0.03,
-      "chg_20d": -0.03
+      "chg_5d": -0.01,
+      "chg_20d": -0.01
     },
     "VIXCLS": {
       "name": "VIX",
       "layer": "C-vol",
-      "as_of": "2026-12-24",
-      "value": 14.82,
-      "chg_5d": -5.56,
-      "chg_20d": -11.98
+      "as_of": "2026-12-28",
+      "value": 15.43,
+      "chg_5d": -1.96,
+      "chg_20d": -8.33
     },
     "DTWEXBGS": {
       "name": "Broad USD (DTWEXBGS)",
@@ -63,34 +63,34 @@
     "T10Y2Y": {
       "name": "10Y-2Y curve",
       "layer": "B-curve",
-      "as_of": "2026-12-28",
-      "value": 0.19,
-      "chg_5d": 0.02,
-      "chg_20d": -0.06
+      "as_of": "2026-12-29",
+      "value": 0.22,
+      "chg_5d": 0.06,
+      "chg_20d": 0.03
     },
     "DFII10": {
       "name": "10Y real interest rate (TIPS)",
       "layer": "B-real-rate",
-      "as_of": "2026-12-24",
+      "as_of": "2026-12-28",
       "value": 2.87,
-      "chg_5d": 0.01,
-      "chg_20d": 0.14
+      "chg_5d": 0.03,
+      "chg_20d": 0.08
     },
     "THREEFYTP10": {
       "name": "10Y term premium (Kim-Wright)",
       "layer": "B-term-premium",
-      "as_of": "2026-12-18",
-      "value": 0.8779,
-      "chg_5d": 0.0305,
-      "chg_20d": -0.0554
+      "as_of": "2026-12-24",
+      "value": 0.8966,
+      "chg_5d": 0.0277,
+      "chg_20d": 0.0547
     },
     "T10YIE": {
       "name": "10Y breakeven inflation",
       "layer": "D-inflation",
-      "as_of": "2026-12-28",
-      "value": 2.17,
+      "as_of": "2026-12-29",
+      "value": 2.18,
       "chg_5d": 0.03,
-      "chg_20d": 0.02
+      "chg_20d": 0.03
     },
     "CPILFESL": {
       "name": "Core CPI (ex food & energy)",
@@ -133,10 +133,10 @@
     "MOVE": {
       "name": "ICE BofA MOVE Index",
       "layer": "B-rates-vol",
-      "as_of": "2026-12-28",
-      "value": 88.69,
-      "chg_5d": 1.648,
-      "chg_20d": -6.612
+      "as_of": "2026-12-29",
+      "value": 89.14,
+      "chg_5d": 2.2082,
+      "chg_20d": -5.2318
     }
   },
   "read_hints": {
