@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2027-01-02 02:24 UTC",
+  "updated_utc": "2027-01-02 02:32 UTC",
   "model": "Merton (1974) iterative solver + DD\u2192CDS calibration",
   "calibration": {
     "formula": "CDS_bp = 355 \u00d7 exp(\u22120.224 \u00d7 DD)",
